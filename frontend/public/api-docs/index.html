@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API documentation</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./swagger-ui.css">
+  <style>
+    body { margin: 0; background: #f9fafb; font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .docs-bar { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    .docs-bar img { width: 32px; height: 32px; }
+    .docs-bar strong { font-size: 16px; color: #111827; }
+    .docs-bar span { color: #525866; font-size: 13px; }
+    .docs-bar form { margin-inline-start: auto; display: flex; gap: 8px; }
+    .docs-bar input { width: 320px; max-width: 50vw; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; }
+    .docs-bar button { padding: 6px 12px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font: inherit; cursor: pointer; }
+    .docs-error { margin: 24px; padding: 16px; border-radius: 10px; background: #fef2f2; color: #991b1b; }
+    .swagger-ui .topbar { display: none; }
+  </style>
+</head>
+<body>
+  <div class="docs-bar">
+    <img src="/logo.svg" alt="">
+    <div>
+      <strong>API documentation</strong><br>
+      <span>Authorize with <code>x-admin-auth</code> to try the admin routes.</span>
+    </div>
+    <form id="api-form">
+      <input id="api-input" type="url" placeholder="Worker URL (empty = this site)" aria-label="Worker URL">
+      <button type="submit">Load</button>
+    </form>
+  </div>
+  <div id="swagger-ui"></div>
+  <script src="./swagger-ui-bundle.js"></script>
+  <script src="./swagger-ui-standalone-preset.js"></script>
+  <script>
+    // The worker URL comes from ?api=, else the frontend's runtime/build config, else this origin.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var api = (params.get('api') || '').replace(/\/$/, '');
+      var input = document.getElementById('api-input');
+      input.value = api;
+      document.getElementById('api-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var next = new URL(location.href);
+        if (input.value) next.searchParams.set('api', input.value.replace(/\/$/, ''));
+        else next.searchParams.delete('api');
+        location.href = next.toString();
+      });
+      var base = api || location.origin;
+      fetch(base + '/open_api/openapi.json')
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+          return res.json();
+        })
+        .then(function (spec) {
+          // send "Try it out" requests to the same worker the spec came from
+          spec.servers = [{ url: base }];
+          window.ui = SwaggerUIBundle({
+            spec: spec,
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            persistAuthorization: true,
+            docExpansion: 'none',
+            filter: true,
+            tryItOutEnabled: false,
+            presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+            layout: 'StandaloneLayout',
+          });
+        })
+        .catch(function (error) {
+          var box = document.createElement('div');
+          box.className = 'docs-error';
+          box.textContent = 'Could not load ' + base + '/open_api/openapi.json (' + error.message + '). '
+            + 'Enter the worker URL above, e.g. https://temp-email-api.example.com';
+          document.getElementById('swagger-ui').appendChild(box);
+        });
+    })();
+  </script>
+</body>
+</html>
