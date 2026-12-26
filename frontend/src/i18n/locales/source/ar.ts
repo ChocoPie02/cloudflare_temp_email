@@ -960,6 +960,7 @@ export const arMessages = {
   "views.User.groupMail": "البريد",
   "views.User.groupAccount": "الحساب",
   "views.User.webhook": "Webhook",
+  "views.User.apiDocs": "توثيق API",
   "views.user.AccountWebhook.title": "Webhook الحساب",
   "views.user.AccountWebhook.description": "Webhook واحد لحسابك بالكامل. يُستدعى لكل رسالة يستلمها أي عنوان مرتبط بهذا الحساب، إضافةً إلى Webhook العنوان نفسه.",
   "views.admin.Account.webhook": "Webhook",

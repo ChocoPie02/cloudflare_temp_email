@@ -960,6 +960,7 @@ export const jaMessages = {
   "views.User.groupMail": "メール",
   "views.User.groupAccount": "アカウント",
   "views.User.webhook": "Webhook",
+  "views.User.apiDocs": "API ドキュメント",
   "views.user.AccountWebhook.title": "アカウント Webhook",
   "views.user.AccountWebhook.description": "アカウント全体で 1 つの Webhook です。このアカウントに紐付いたアドレスがメールを受信するたびに呼び出されます（アドレス個別の Webhook とは別に動作します）。",
   "views.admin.Account.webhook": "Webhook",

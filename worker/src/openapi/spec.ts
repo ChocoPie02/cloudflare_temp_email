@@ -3,71 +3,14 @@
  *
  * Served at GET /open_api/openapi.json and rendered by Swagger UI at
  * `/api-docs/` on the frontend. Keep it in sync with the route files:
- * e2e/api/tests/openapi.spec.ts fails when an /admin route is missing here.
+ * e2e/api/tests/openapi.spec.ts fails when an /admin, /api, /user_api or
+ * /open_api route is missing here. Non-admin routes live in client_paths.ts.
  */
 
-type Schema = Record<string, unknown>;
-type Operation = Record<string, unknown>;
-
-const ref = (name: string): Schema => ({ $ref: `#/components/schemas/${name}` });
-
-const json = (schema: Schema, example?: unknown): Schema => ({
-    'application/json': example === undefined ? { schema } : { schema, example },
-});
-
-const ok = (schema: Schema = ref('Success'), example?: unknown): Schema => ({
-    200: { description: 'OK', content: json(schema, example) },
-});
-
-const errors: Schema = {
-    400: { $ref: '#/components/responses/BadRequest' },
-    401: { $ref: '#/components/responses/Unauthorized' },
-    403: { $ref: '#/components/responses/Forbidden' },
-};
-
-const body = (schema: Schema, example?: unknown, required = true): Schema => ({
-    required, content: json(schema, example),
-});
-
-const pathParam = (name: string, description: string, type: 'integer' | 'string' = 'integer'): Schema => ({
-    name, in: 'path', required: true, description, schema: { type },
-});
-
-const queryParam = (name: string, description: string, schema: Schema = { type: 'string' }, required = false): Schema => ({
-    name, in: 'query', required, description, schema,
-});
-
-const paging = [
-    queryParam('limit', 'Page size (1-100).', { type: 'integer', default: 20, minimum: 1, maximum: 100 }, true),
-    queryParam('offset', 'Rows to skip.', { type: 'integer', default: 0, minimum: 0 }, true),
-];
-
-const list = (item: string): Schema => ({
-    type: 'object',
-    properties: {
-        results: { type: 'array', items: ref(item) },
-        count: { type: 'integer', description: 'Total rows (only on the first page).' },
-    },
-});
-
-const op = (
-    tag: string, summary: string, extra: Operation = {}, security: string[] = ['AdminAuth'],
-): Operation => ({
-    tags: [tag],
-    summary,
-    security: security.length ? [Object.fromEntries(security.map(s => [s, []]))] : [],
-    responses: { ...ok(), ...errors },
-    ...extra,
-    ...(extra.responses ? { responses: { ...(extra.responses as Schema), ...errors } } : {}),
-});
-
-const webhookExample = {
-    enabled: true,
-    url: 'https://example.com/hooks/mail',
-    method: 'POST',
-    headers: '{\n  "Content-Type": "application/json"\n}',
-    body: '{\n  "from": "${from}",\n  "to": "${to}",\n  "subject": "${subject}",\n  "text": "${parsedText}"\n}',
-};
+import {
+    type Schema, type Operation, ref, json, ok, body, pathParam, queryParam, paging, list, op, webhookExample,
+} from './helpers';
+import { clientPaths, clientSchemas, clientTags } from './client_paths';
 
 const schemas: Record<string, Schema> = {
     Success: {
@@ -587,70 +530,7 @@ const paths: Record<string, Record<string, Operation>> = {
         delete: op('Admin · Redeem codes', 'Delete a code', { parameters: [pathParam('id', 'Code id.')] }),
     },
 
-    // ---------------- Public ----------------
-    '/open_api/settings': {
-        get: op('Public', 'Site settings for the frontend', { responses: ok({ type: 'object' }) }, []),
-    },
-    '/open_api/admin_login': {
-        post: op('Public', 'Check an admin password', {
-            requestBody: body({ type: 'object', properties: { password: { type: 'string', description: 'SHA-256 hex.' }, cf_token: { type: 'string' } } }),
-        }, []),
-    },
-    '/open_api/openapi.json': {
-        get: op('Public', 'This OpenAPI document', { responses: ok({ type: 'object' }) }, []),
-    },
-
-    // ---------------- Address (mailbox) API ----------------
-    '/api/new_address': {
-        post: op('Mailbox', 'Create an address (optionally with its webhook)', {
-            requestBody: body({
-                allOf: [ref('NewAddressRequest'), { type: 'object', properties: { cf_token: { type: 'string', description: 'Turnstile token when enabled.' } } }],
-            }, { name: 'support', domain: 'example.com', webhook: webhookExample }),
-            responses: ok(ref('NewAddressResponse')),
-        }, ['CustomAuth']),
-    },
-    '/api/settings': {
-        get: op('Mailbox', 'Address settings', { responses: ok({ type: 'object' }) }, ['AddressJwt']),
-    },
-    '/api/mails': {
-        get: op('Mailbox', 'List mails of the address', { parameters: paging, responses: ok(list('Mail')) }, ['AddressJwt']),
-    },
-    '/api/parsed_mails': {
-        get: op('Mailbox', 'List mails, parsed by the server', { parameters: paging, responses: ok({ type: 'object' }) }, ['AddressJwt']),
-    },
-    '/api/webhook/settings': {
-        get: op('Mailbox', 'Get the address webhook', { responses: ok(ref('WebhookSettings')) }, ['AddressJwt']),
-        post: op('Mailbox', 'Save the address webhook', { requestBody: body(ref('WebhookSettings'), webhookExample) }, ['AddressJwt']),
-    },
-
-    // ---------------- User account API ----------------
-    '/user_api/login': {
-        post: op('User', 'Log in, returns the user JWT for x-user-token', {
-            requestBody: body({ type: 'object', properties: { email: { type: 'string' }, password: { type: 'string', description: 'SHA-256 hex.' } } }),
-            responses: ok({ type: 'object', properties: { jwt: { type: 'string' } } }),
-        }, []),
-    },
-    '/user_api/bind_address': {
-        get: op('User', 'Addresses bound to the user', { responses: ok({ type: 'object' }) }, ['UserToken']),
-    },
-    '/user_api/webhook/settings': {
-        get: op('User', 'Get the account webhook', {
-            description: 'One webhook for the whole account: it fires for every address bound to the user.',
-            responses: ok(ref('WebhookSettings')),
-        }, ['UserToken']),
-        post: op('User', 'Save the account webhook', { requestBody: body(ref('WebhookSettings'), webhookExample) }, ['UserToken']),
-    },
-    '/user_api/webhook/test': {
-        post: op('User', 'Send a test call with the given settings', {
-            requestBody: body({ allOf: [ref('WebhookSettings'), { type: 'object', properties: { mail_id: { type: 'integer' } } }] }),
-        }, ['UserToken']),
-    },
-    '/user_api/webhook/check_filter': {
-        post: op('User', 'Check a filter expression against a mail of the user', {
-            requestBody: body({ type: 'object', properties: { filter: { type: 'object' }, mail_id: { type: 'integer' } } }),
-            responses: ok({ type: 'object', properties: { success: { type: 'boolean' }, matched: { type: 'boolean' } } }),
-        }, ['UserToken']),
-    },
+    ...clientPaths,
 };
 
 export const buildOpenApiSpec = (serverUrl: string, version: string) => ({
@@ -676,21 +556,29 @@ export const buildOpenApiSpec = (serverUrl: string, version: string) => ({
         { name: 'Admin · Addresses' }, { name: 'Admin · Mails' }, { name: 'Admin · Webhooks' },
         { name: 'Admin · Users' }, { name: 'Admin · Settings' }, { name: 'Admin · Sender access' },
         { name: 'Admin · Redeem codes' }, { name: 'Admin · System' },
-        { name: 'Public' }, { name: 'Mailbox' }, { name: 'User' },
+        ...clientTags,
     ],
     components: {
         securitySchemes: {
             AdminAuth: { type: 'apiKey', in: 'header', name: 'x-admin-auth', description: 'Admin password (one of ADMIN_PASSWORDS).' },
             AddressJwt: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'Address credential.' },
             UserToken: { type: 'apiKey', in: 'header', name: 'x-user-token', description: 'User JWT from /user_api/login.' },
-            CustomAuth: { type: 'apiKey', in: 'header', name: 'x-custom-auth', description: 'Global site password, when PASSWORDS is set.' },
+            UserAccessToken: {
+                type: 'apiKey', in: 'header', name: 'x-user-access-token',
+                description: 'Role token: `access_token` from GET /user_api/settings (valid 1 hour). '
+                    + 'Opens /admin/* for users with ADMIN_USER_ROLE and applies role limits elsewhere.',
+            },
+            CustomAuth: {
+                type: 'apiKey', in: 'header', name: 'x-custom-auth',
+                description: 'Global site password, when PASSWORDS is set. Needed on every route except /open_api/*.',
+            },
         },
         responses: {
             BadRequest: { description: 'Invalid input', content: { 'text/plain': { schema: ref('Error') } } },
             Unauthorized: { description: 'Missing or wrong credential', content: { 'text/plain': { schema: ref('Error') } } },
             Forbidden: { description: 'Feature disabled or not allowed', content: { 'text/plain': { schema: ref('Error') } } },
         },
-        schemas,
+        schemas: { ...schemas, ...clientSchemas },
     },
     paths,
 });

@@ -3,10 +3,11 @@ import { computed } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import {
     AlternateEmailOutlined, InboxOutlined, OutboxOutlined, SendOutlined,
-    ManageAccountsOutlined, LinkOutlined, WebhookOutlined,
+    ManageAccountsOutlined, LinkOutlined, WebhookOutlined, ApiOutlined,
 } from '@vicons/material'
 
 import { useGlobalState } from '../store'
+import { getApiDocsUrl } from '../utils/api-docs'
 import DashboardLayout from '../components/DashboardLayout.vue'
 import type { DashboardItem } from '../components/DashboardLayout.vue'
 
@@ -36,6 +37,7 @@ const dashboardItems = computed<DashboardItem[]>(() => {
         !!openSettings.value.enableWebhook && { key: 'webhook', label: t('webhook'), icon: WebhookOutlined, group: account },
         { key: 'user_settings', label: t('user_settings'), icon: ManageAccountsOutlined, group: account },
         { key: 'bind_address', label: t('bind_address'), icon: LinkOutlined, group: account },
+        { key: 'apiDocs', label: t('apiDocs'), icon: ApiOutlined, group: account, href: getApiDocsUrl('user') },
     ]
     return items.filter((item): item is DashboardItem => !!item)
 })

@@ -1040,6 +1040,7 @@ export const MESSAGE_REGISTRY = {
     "groupMail": { "en": "Mail", "zh": "邮件" },
     "groupAccount": { "en": "Account", "zh": "账户" },
     "webhook": { "en": "Webhook", "zh": "Webhook" },
+    "apiDocs": { "en": "API docs", "zh": "API 文档" },
     "address_management": {
       "en": "Mailbox Management",
       "zh": "邮箱管理"

@@ -36,13 +36,55 @@
       "name": "Admin · System"
     },
     {
-      "name": "Public"
+      "name": "Mailbox · Address",
+      "description": "The address behind the `Authorization: Bearer <address JWT>` header."
     },
     {
-      "name": "Mailbox"
+      "name": "Mailbox · Mails"
     },
     {
-      "name": "User"
+      "name": "Mailbox · Send"
+    },
+    {
+      "name": "Mailbox · Webhook"
+    },
+    {
+      "name": "Mailbox · Auto reply"
+    },
+    {
+      "name": "Mailbox · Attachments (S3)"
+    },
+    {
+      "name": "Mailbox · AI"
+    },
+    {
+      "name": "Mailbox · Web push"
+    },
+    {
+      "name": "User · Account",
+      "description": "Log in with POST /user_api/login, then send the JWT as `x-user-token`."
+    },
+    {
+      "name": "User · Addresses"
+    },
+    {
+      "name": "User · Mails"
+    },
+    {
+      "name": "User · Send"
+    },
+    {
+      "name": "User · Webhook"
+    },
+    {
+      "name": "User · Passkeys"
+    },
+    {
+      "name": "User · OAuth2"
+    },
+    {
+      "name": "Public",
+      "description": "Routes that need no credential (not even the site password)."
     }
   ],
   "components": {
@@ -65,11 +107,17 @@
         "name": "x-user-token",
         "description": "User JWT from /user_api/login."
       },
+      "UserAccessToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-user-access-token",
+        "description": "Role token: `access_token` from GET /user_api/settings (valid 1 hour). Opens /admin/* for users with ADMIN_USER_ROLE and applies role limits elsewhere."
+      },
       "CustomAuth": {
         "type": "apiKey",
         "in": "header",
         "name": "x-custom-auth",
-        "description": "Global site password, when PASSWORDS is set."
+        "description": "Global site password, when PASSWORDS is set. Needed on every route except /open_api/*."
       }
     },
     "responses": {
@@ -853,6 +901,267 @@
             ]
           }
         }
+      },
+      "AddressSettings": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "support@example.com"
+          },
+          "new_address_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A renewed address JWT when the current one is close to expiry."
+          },
+          "enableMailProcessing": {
+            "type": "boolean"
+          },
+          "enableCustomMailProcessing": {
+            "type": "boolean"
+          },
+          "enableMailProcessingReadFromServer": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ParsedMail": {
+        "type": "object",
+        "description": "A mail row without `raw`, parsed by the server.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "message_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                },
+                "disposition": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "AutoReply": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "description": "Sender name of the reply."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source_prefix": {
+            "type": "string",
+            "description": "Only reply to senders that start with this text (empty = all)."
+          }
+        },
+        "example": {
+          "enabled": true,
+          "name": "Support",
+          "subject": "Re: your mail",
+          "message": "Thanks, we got it.",
+          "source_prefix": ""
+        }
+      },
+      "SendBalance": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "send_balance": {
+            "type": "integer",
+            "description": "Mails this address may still send."
+          },
+          "send_access_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Review state of a send access request."
+          },
+          "can_claim_send_balance": {
+            "type": "boolean",
+            "description": "Only on GET /api/send_balance."
+          }
+        }
+      },
+      "MailboxSendMailRequest": {
+        "type": "object",
+        "description": "The sender is the address of the credential.",
+        "required": [
+          "to_mail",
+          "subject",
+          "content"
+        ],
+        "properties": {
+          "from_name": {
+            "type": "string"
+          },
+          "to_name": {
+            "type": "string"
+          },
+          "to_mail": {
+            "type": "string",
+            "format": "email"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "is_html": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "example": {
+          "from_name": "Support",
+          "to_mail": "someone@example.org",
+          "subject": "Hello",
+          "content": "Hi there",
+          "is_html": false
+        }
+      },
+      "BoundAddress": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "mail_count": {
+            "type": "integer"
+          },
+          "send_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "CurrentUser": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "user_email": {
+            "type": "string"
+          },
+          "exp": {
+            "type": "integer"
+          },
+          "iat": {
+            "type": "integer"
+          },
+          "is_admin": {
+            "type": "boolean",
+            "description": "true when the role equals ADMIN_USER_ROLE."
+          },
+          "access_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Role token for the `x-user-access-token` header (valid 1 hour)."
+          },
+          "new_user_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A renewed user JWT when the current one expires within 7 days."
+          },
+          "user_role": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Passkey": {
+        "type": "object",
+        "properties": {
+          "passkey_id": {
+            "type": "string"
+          },
+          "passkey_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "Jwt": {
+        "type": "object",
+        "properties": {
+          "jwt": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -866,6 +1175,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -977,6 +1289,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1034,6 +1349,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1079,6 +1397,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1124,6 +1445,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1169,6 +1493,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1219,6 +1546,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1283,6 +1613,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1326,6 +1659,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1386,6 +1722,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1431,6 +1770,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1511,6 +1853,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1582,6 +1927,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1625,6 +1973,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1670,6 +2021,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1750,6 +2104,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1795,6 +2152,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1854,6 +2214,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1904,6 +2267,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -1982,6 +2348,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2045,6 +2414,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2090,6 +2462,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2167,6 +2542,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2201,6 +2579,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2238,6 +2619,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2272,6 +2656,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2306,6 +2693,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2349,6 +2739,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2403,6 +2796,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2435,6 +2831,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2487,6 +2886,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2558,6 +2960,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2590,6 +2995,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2638,6 +3046,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2670,6 +3081,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2714,6 +3128,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2746,6 +3163,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2790,6 +3210,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2868,6 +3291,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2940,6 +3366,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -2985,6 +3414,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3048,6 +3480,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3091,6 +3526,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3152,6 +3590,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3197,6 +3638,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3242,6 +3686,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3305,6 +3752,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3337,6 +3787,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3381,6 +3834,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3416,6 +3872,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3476,6 +3935,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3513,6 +3975,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3569,6 +4034,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3604,6 +4072,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3651,6 +4122,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3683,6 +4157,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3731,6 +4208,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3763,6 +4243,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3814,6 +4297,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3870,6 +4356,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -3930,6 +4419,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -4019,6 +4511,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -4073,6 +4568,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -4154,6 +4652,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -4207,6 +4708,9 @@
         "security": [
           {
             "AdminAuth": []
+          },
+          {
+            "UserAccessToken": []
           }
         ],
         "responses": {
@@ -4243,12 +4747,83 @@
         ]
       }
     },
-    "/open_api/settings": {
-      "get": {
+    "/api/new_address": {
+      "post": {
         "tags": [
-          "Public"
+          "Mailbox · Address"
         ],
-        "summary": "Site settings for the frontend",
+        "summary": "Create an address (optionally with its webhook)",
+        "security": [
+          {},
+          {
+            "UserToken": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewAddressResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "description": "No credential needed. When `x-user-token` is sent the address is bound to that user; add `x-user-access-token` so the role address limit applies instead of the global one.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/NewAddressRequest"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cf_token": {
+                        "type": "string",
+                        "description": "Turnstile token, when Turnstile is enabled."
+                      }
+                    }
+                  }
+                ]
+              },
+              "example": {
+                "name": "support",
+                "domain": "example.com",
+                "webhook": {
+                  "enabled": true,
+                  "url": "https://example.com/hooks/mail",
+                  "method": "POST",
+                  "headers": "{\n  \"Content-Type\": \"application/json\"\n}",
+                  "body": "{\n  \"from\": \"${from}\",\n  \"to\": \"${to}\",\n  \"subject\": \"${subject}\",\n  \"text\": \"${parsedText}\"\n}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/address_login": {
+      "post": {
+        "tags": [
+          "Mailbox · Address"
+        ],
+        "summary": "Log in with address and password, returns the address JWT",
         "security": [],
         "responses": {
           "200": {
@@ -4256,7 +4831,80 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "jwt": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "SHA-256 hex of the password."
+                  },
+                  "cf_token": {
+                    "type": "string",
+                    "description": "Turnstile token, when Turnstile is enabled."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "tags": [
+          "Mailbox · Address"
+        ],
+        "summary": "Address settings",
+        "security": [
+          {
+            "AddressJwt": []
+          },
+          {
+            "AddressJwt": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddressSettings"
                 }
               }
             }
@@ -4273,13 +4921,17 @@
         }
       }
     },
-    "/open_api/admin_login": {
+    "/api/address_change_password": {
       "post": {
         "tags": [
-          "Public"
+          "Mailbox · Address"
         ],
-        "summary": "Check an admin password",
-        "security": [],
+        "summary": "Change the address password",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -4307,13 +4959,13 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": [
+                  "new_password"
+                ],
                 "properties": {
-                  "password": {
+                  "new_password": {
                     "type": "string",
                     "description": "SHA-256 hex."
-                  },
-                  "cf_token": {
-                    "type": "string"
                   }
                 }
               }
@@ -4322,110 +4974,12 @@
         }
       }
     },
-    "/open_api/openapi.json": {
-      "get": {
+    "/api/delete_address": {
+      "delete": {
         "tags": [
-          "Public"
+          "Mailbox · Address"
         ],
-        "summary": "This OpenAPI document",
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        }
-      }
-    },
-    "/api/new_address": {
-      "post": {
-        "tags": [
-          "Mailbox"
-        ],
-        "summary": "Create an address (optionally with its webhook)",
-        "security": [
-          {
-            "CustomAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NewAddressResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/NewAddressRequest"
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "cf_token": {
-                        "type": "string",
-                        "description": "Turnstile token when enabled."
-                      }
-                    }
-                  }
-                ]
-              },
-              "example": {
-                "name": "support",
-                "domain": "example.com",
-                "webhook": {
-                  "enabled": true,
-                  "url": "https://example.com/hooks/mail",
-                  "method": "POST",
-                  "headers": "{\n  \"Content-Type\": \"application/json\"\n}",
-                  "body": "{\n  \"from\": \"${from}\",\n  \"to\": \"${to}\",\n  \"subject\": \"${subject}\",\n  \"text\": \"${parsedText}\"\n}"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/settings": {
-      "get": {
-        "tags": [
-          "Mailbox"
-        ],
-        "summary": "Address settings",
+        "summary": "Delete the address with its mails",
         "security": [
           {
             "AddressJwt": []
@@ -4437,7 +4991,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -4457,9 +5011,9 @@
     "/api/mails": {
       "get": {
         "tags": [
-          "Mailbox"
+          "Mailbox · Mails"
         ],
-        "summary": "List mails of the address",
+        "summary": "List mails (raw MIME)",
         "security": [
           {
             "AddressJwt": []
@@ -4525,10 +5079,62 @@
         ]
       }
     },
+    "/api/mail/{mail_id}": {
+      "get": {
+        "tags": [
+          "Mailbox · Mails"
+        ],
+        "summary": "Get one mail (raw MIME)",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Mail"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id (see GET /api/mails).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
     "/api/parsed_mails": {
       "get": {
         "tags": [
-          "Mailbox"
+          "Mailbox · Mails"
         ],
         "summary": "List mails, parsed by the server",
         "security": [
@@ -4542,7 +5148,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ParsedMail"
+                      }
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Total rows (only on the first page)."
+                    }
+                  }
                 }
               }
             }
@@ -4584,10 +5202,552 @@
         ]
       }
     },
+    "/api/parsed_mail/{mail_id}": {
+      "get": {
+        "tags": [
+          "Mailbox · Mails"
+        ],
+        "summary": "Get one mail, parsed by the server",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ParsedMail"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id (see GET /api/mails).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/mails/{id}": {
+      "delete": {
+        "tags": [
+          "Mailbox · Mails"
+        ],
+        "summary": "Delete a mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/mails/{id}/read": {
+      "patch": {
+        "tags": [
+          "Mailbox · Mails"
+        ],
+        "summary": "Mark a mail read or unread",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "isUnread"
+                ],
+                "properties": {
+                  "isUnread": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "isUnread": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clear_inbox": {
+      "delete": {
+        "tags": [
+          "Mailbox · Mails"
+        ],
+        "summary": "Delete every received mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/send_balance": {
+      "get": {
+        "tags": [
+          "Mailbox · Send"
+        ],
+        "summary": "Send balance of the address",
+        "security": [
+          {
+            "AddressJwt": []
+          },
+          {
+            "AddressJwt": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendBalance"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/request_send_mail_access": {
+      "post": {
+        "tags": [
+          "Mailbox · Send"
+        ],
+        "summary": "Request permission to send mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/send_mail": {
+      "post": {
+        "tags": [
+          "Mailbox · Send"
+        ],
+        "summary": "Send a mail from the address",
+        "security": [
+          {
+            "AddressJwt": []
+          },
+          {
+            "AddressJwt": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxSendMailRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external/api/send_mail": {
+      "post": {
+        "tags": [
+          "Mailbox · Send"
+        ],
+        "summary": "Send a mail with the address JWT in the body",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "description": "For clients that cannot set headers: put the address JWT in `token`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/MailboxSendMailRequest"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "token"
+                    ],
+                    "properties": {
+                      "token": {
+                        "type": "string",
+                        "description": "Address JWT."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sendbox": {
+      "get": {
+        "tags": [
+          "Mailbox · Send"
+        ],
+        "summary": "List sent mails",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SendboxItem"
+                      }
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Total rows (only on the first page)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "Page size (1-100).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "Rows to skip.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/sendbox/{id}": {
+      "delete": {
+        "tags": [
+          "Mailbox · Send"
+        ],
+        "summary": "Delete a sent mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Sent mail id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/clear_sent_items": {
+      "delete": {
+        "tags": [
+          "Mailbox · Send"
+        ],
+        "summary": "Delete every sent mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
     "/api/webhook/settings": {
       "get": {
         "tags": [
-          "Mailbox"
+          "Mailbox · Webhook"
         ],
         "summary": "Get the address webhook",
         "security": [
@@ -4619,7 +5779,7 @@
       },
       "post": {
         "tags": [
-          "Mailbox"
+          "Mailbox · Webhook"
         ],
         "summary": "Save the address webhook",
         "security": [
@@ -4667,13 +5827,74 @@
         }
       }
     },
-    "/user_api/login": {
+    "/api/webhook/test": {
       "post": {
         "tags": [
-          "User"
+          "Mailbox · Webhook"
         ],
-        "summary": "Log in, returns the user JWT for x-user-token",
-        "security": [],
+        "summary": "Send a test call with the given settings",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/WebhookSettings"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "mail_id": {
+                        "type": "integer",
+                        "description": "Use this mail as sample data."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhook/check_filter": {
+      "post": {
+        "tags": [
+          "Mailbox · Webhook"
+        ],
+        "summary": "Check a filter expression against a mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -4682,8 +5903,11 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "jwt": {
-                      "type": "string"
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "matched": {
+                      "type": "boolean"
                     }
                   }
                 }
@@ -4707,12 +5931,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "email": {
-                    "type": "string"
+                  "filter": {
+                    "type": "object"
                   },
-                  "password": {
-                    "type": "string",
-                    "description": "SHA-256 hex."
+                  "mail_id": {
+                    "type": "integer"
                   }
                 }
               }
@@ -4721,15 +5944,527 @@
         }
       }
     },
-    "/user_api/bind_address": {
+    "/api/auto_reply": {
       "get": {
         "tags": [
-          "User"
+          "Mailbox · Auto reply"
         ],
-        "summary": "Addresses bound to the user",
+        "summary": "Get the auto reply",
         "security": [
           {
-            "UserToken": []
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mailbox · Auto reply"
+        ],
+        "summary": "Save the auto reply",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "auto_reply"
+                ],
+                "properties": {
+                  "auto_reply": {
+                    "$ref": "#/components/schemas/AutoReply"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachment/list": {
+      "get": {
+        "tags": [
+          "Mailbox · Attachments (S3)"
+        ],
+        "summary": "List uploaded files",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/attachment/put_url": {
+      "post": {
+        "tags": [
+          "Mailbox · Attachments (S3)"
+        ],
+        "summary": "Get a signed upload URL",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "File name."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachment/get_url": {
+      "post": {
+        "tags": [
+          "Mailbox · Attachments (S3)"
+        ],
+        "summary": "Get a signed download URL",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attachment/delete": {
+      "post": {
+        "tags": [
+          "Mailbox · Attachments (S3)"
+        ],
+        "summary": "Delete an uploaded file",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "key"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mails/{mail_id}/summarize": {
+      "post": {
+        "tags": [
+          "Mailbox · AI"
+        ],
+        "summary": "Summarize a mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "description": "Send `subject` and `text`, unless ENABLE_MAIL_PROCESSING_READ_FROM_SERVER is on (then the stored mail is read).",
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id (see GET /api/mails).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "html"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mails/{mail_id}/translate": {
+      "post": {
+        "tags": [
+          "Mailbox · AI"
+        ],
+        "summary": "Translate a mail",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "subject": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "html": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id (see GET /api/mails).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "html": {
+                    "type": "string"
+                  },
+                  "targetLanguage": {
+                    "type": "string",
+                    "example": "en"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "html"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mails/custom-model": {
+      "get": {
+        "tags": [
+          "Mailbox · AI"
+        ],
+        "summary": "Check whether a custom model base URL may be used",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "baseUrl",
+            "in": "query",
+            "required": true,
+            "description": "Base URL of an OpenAI-compatible API.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/mails/{mail_id}/custom-model": {
+      "post": {
+        "tags": [
+          "Mailbox · AI"
+        ],
+        "summary": "Summarize or translate with your own model",
+        "security": [
+          {
+            "AddressJwt": []
           }
         ],
         "responses": {
@@ -4752,13 +6487,1292 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           }
+        },
+        "description": "Needs ENABLE_CUSTOM_MAIL_PROCESSING and HTTPS.",
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id (see GET /api/mails).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action",
+                  "baseUrl",
+                  "model",
+                  "subject"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "summarize",
+                      "translate"
+                    ]
+                  },
+                  "protocol": {
+                    "type": "string"
+                  },
+                  "baseUrl": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "apiKey": {
+                    "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "html": {
+                    "type": "string"
+                  },
+                  "targetLanguage": {
+                    "type": "string"
+                  },
+                  "summaryPrompt": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
         }
+      }
+    },
+    "/api/web_push": {
+      "post": {
+        "tags": [
+          "Mailbox · Web push"
+        ],
+        "summary": "Register a push subscription",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "bindingId": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    },
+                    "renewAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "subscription"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "description": "Must match the credential."
+                  },
+                  "subscription": {
+                    "type": "object",
+                    "description": "PushSubscription.toJSON() of the browser."
+                  },
+                  "bindingId": {
+                    "type": "string",
+                    "description": "Send to renew an existing binding."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mailbox · Web push"
+        ],
+        "summary": "Renew a push subscription",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "subscription",
+                  "bindingId"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "subscription": {
+                    "type": "object"
+                  },
+                  "bindingId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mailbox · Web push"
+        ],
+        "summary": "Remove a push subscription",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "bindingId"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "bindingId": {
+                    "type": "string"
+                  },
+                  "unconfirmed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/web_push/check": {
+      "post": {
+        "tags": [
+          "Mailbox · Web push"
+        ],
+        "summary": "Check whether a push binding is active",
+        "security": [
+          {
+            "AddressJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "active": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "bindingId"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "bindingId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/open_settings": {
+      "get": {
+        "tags": [
+          "User · Account"
+        ],
+        "summary": "Registration settings and OAuth2 providers",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enable": {
+                      "type": "boolean"
+                    },
+                    "enableMailVerify": {
+                      "type": "boolean"
+                    },
+                    "oauth2ClientIDs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "clientID": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/user_api/verify_code": {
+      "post": {
+        "tags": [
+          "User · Account"
+        ],
+        "summary": "Mail a registration code",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "expirationTtl": {
+                      "type": "integer",
+                      "example": 300
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "cf_token": {
+                    "type": "string",
+                    "description": "Turnstile token, when Turnstile is enabled."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/register": {
+      "post": {
+        "tags": [
+          "User · Account"
+        ],
+        "summary": "Register a user",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "SHA-256 hex."
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "Code from /user_api/verify_code, when mail verification is on."
+                  },
+                  "cf_token": {
+                    "type": "string",
+                    "description": "Turnstile token, when Turnstile is enabled."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/login": {
+      "post": {
+        "tags": [
+          "User · Account"
+        ],
+        "summary": "Log in, returns the user JWT for x-user-token",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jwt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "SHA-256 hex."
+                  },
+                  "cf_token": {
+                    "type": "string",
+                    "description": "Turnstile token, when Turnstile is enabled."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/settings": {
+      "get": {
+        "tags": [
+          "User · Account"
+        ],
+        "summary": "Current user, role and role token",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUser"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "description": "`access_token` is the value for the `x-user-access-token` header."
+      }
+    },
+    "/user_api/bind_address": {
+      "get": {
+        "tags": [
+          "User · Addresses"
+        ],
+        "summary": "Addresses bound to the user",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BoundAddress"
+                      }
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Total rows (only on the first page)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "Page size (1-100).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "Rows to skip.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Only addresses that contain this text.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "User · Addresses"
+        ],
+        "summary": "Bind the address of an address JWT to the user",
+        "security": [
+          {
+            "UserToken": [],
+            "AddressJwt": []
+          },
+          {
+            "UserToken": [],
+            "AddressJwt": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "description": "Send both the user token and the `Authorization: Bearer <address JWT>` of the address to bind."
+      }
+    },
+    "/user_api/bind_address_jwt/{address_id}": {
+      "get": {
+        "tags": [
+          "User · Addresses"
+        ],
+        "summary": "Get the address JWT of a bound address",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jwt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "address_id",
+            "in": "path",
+            "required": true,
+            "description": "Address id (see GET /user_api/bind_address).",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/unbind_address": {
+      "post": {
+        "tags": [
+          "User · Addresses"
+        ],
+        "summary": "Unbind an address",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address_id"
+                ],
+                "properties": {
+                  "address_id": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/transfer_address": {
+      "post": {
+        "tags": [
+          "User · Addresses"
+        ],
+        "summary": "Move a bound address to another user",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address_id",
+                  "target_user_email"
+                ],
+                "properties": {
+                  "address_id": {
+                    "type": "integer"
+                  },
+                  "target_user_email": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/mails": {
+      "get": {
+        "tags": [
+          "User · Mails"
+        ],
+        "summary": "Mails of all bound addresses",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Mail"
+                      }
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Total rows (only on the first page)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "Page size (1-100).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "Rows to skip.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "address",
+            "in": "query",
+            "required": false,
+            "description": "Only mails of this address.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/mails/{id}": {
+      "delete": {
+        "tags": [
+          "User · Mails"
+        ],
+        "summary": "Delete a mail of a bound address",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/address/{address_id}/settings": {
+      "get": {
+        "tags": [
+          "User · Send"
+        ],
+        "summary": "Send balance of a bound address",
+        "security": [
+          {
+            "UserToken": []
+          },
+          {
+            "UserToken": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendBalance"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "address_id",
+            "in": "path",
+            "required": true,
+            "description": "Bound address id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/address/{address_id}/request_send_mail_access": {
+      "post": {
+        "tags": [
+          "User · Send"
+        ],
+        "summary": "Request send access for a bound address",
+        "security": [
+          {
+            "UserToken": []
+          },
+          {
+            "UserToken": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "address_id",
+            "in": "path",
+            "required": true,
+            "description": "Bound address id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/address/{address_id}/send_mail": {
+      "post": {
+        "tags": [
+          "User · Send"
+        ],
+        "summary": "Send a mail from a bound address",
+        "security": [
+          {
+            "UserToken": []
+          },
+          {
+            "UserToken": [],
+            "UserAccessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "address_id",
+            "in": "path",
+            "required": true,
+            "description": "Bound address id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxSendMailRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/sendbox": {
+      "get": {
+        "tags": [
+          "User · Send"
+        ],
+        "summary": "Sent mails of all bound addresses",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SendboxItem"
+                      }
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Total rows (only on the first page)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "description": "Page size (1-100).",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "description": "Rows to skip.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "address",
+            "in": "query",
+            "required": false,
+            "description": "Only mails sent by this address.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/sendbox/{mail_id}": {
+      "delete": {
+        "tags": [
+          "User · Send"
+        ],
+        "summary": "Delete a sent mail",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "description": "Sent mail id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
       }
     },
     "/user_api/webhook/settings": {
       "get": {
         "tags": [
-          "User"
+          "User · Webhook"
         ],
         "summary": "Get the account webhook",
         "security": [
@@ -4791,7 +7805,7 @@
       },
       "post": {
         "tags": [
-          "User"
+          "User · Webhook"
         ],
         "summary": "Save the account webhook",
         "security": [
@@ -4842,7 +7856,7 @@
     "/user_api/webhook/test": {
       "post": {
         "tags": [
-          "User"
+          "User · Webhook"
         ],
         "summary": "Send a test call with the given settings",
         "security": [
@@ -4898,7 +7912,7 @@
     "/user_api/webhook/check_filter": {
       "post": {
         "tags": [
-          "User"
+          "User · Webhook"
         ],
         "summary": "Check a filter expression against a mail of the user",
         "security": [
@@ -4951,6 +7965,755 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/user_api/passkey": {
+      "get": {
+        "tags": [
+          "User · Passkeys"
+        ],
+        "summary": "List passkeys",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Passkey"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/user_api/passkey/rename": {
+      "post": {
+        "tags": [
+          "User · Passkeys"
+        ],
+        "summary": "Rename a passkey",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "passkey_id",
+                  "passkey_name"
+                ],
+                "properties": {
+                  "passkey_id": {
+                    "type": "string"
+                  },
+                  "passkey_name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/passkey/{passkey_id}": {
+      "delete": {
+        "tags": [
+          "User · Passkeys"
+        ],
+        "summary": "Delete a passkey",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "passkey_id",
+            "in": "path",
+            "required": true,
+            "description": "Passkey id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/passkey/register_request": {
+      "post": {
+        "tags": [
+          "User · Passkeys"
+        ],
+        "summary": "Start a passkey registration (WebAuthn options)",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domain"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Relying party id, e.g. mail.example.com."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/passkey/register_response": {
+      "post": {
+        "tags": [
+          "User · Passkeys"
+        ],
+        "summary": "Finish a passkey registration",
+        "security": [
+          {
+            "UserToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "credential",
+                  "origin"
+                ],
+                "properties": {
+                  "credential": {
+                    "type": "object"
+                  },
+                  "origin": {
+                    "type": "string"
+                  },
+                  "passkey_name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/passkey/authenticate_request": {
+      "post": {
+        "tags": [
+          "User · Passkeys"
+        ],
+        "summary": "Start a passkey login (WebAuthn options)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domain"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/passkey/authenticate_response": {
+      "post": {
+        "tags": [
+          "User · Passkeys"
+        ],
+        "summary": "Finish a passkey login, returns the user JWT",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jwt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domain",
+                  "credential",
+                  "origin"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string"
+                  },
+                  "credential": {
+                    "type": "object"
+                  },
+                  "origin": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user_api/oauth2/login_url": {
+      "get": {
+        "tags": [
+          "User · OAuth2"
+        ],
+        "summary": "Authorization URL of an OAuth2 provider",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "clientID",
+            "in": "query",
+            "required": true,
+            "description": "clientID from /user_api/open_settings.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "description": "Random state echoed back to the callback.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/user_api/oauth2/callback": {
+      "post": {
+        "tags": [
+          "User · OAuth2"
+        ],
+        "summary": "Exchange the OAuth2 code for a user JWT",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jwt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientID",
+                  "code"
+                ],
+                "properties": {
+                  "clientID": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open_api/settings": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Site settings for the frontend",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/open_api/site_login": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Check the global site password (PASSWORDS)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "password"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  },
+                  "cf_token": {
+                    "type": "string",
+                    "description": "Turnstile token, when Turnstile is enabled."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open_api/admin_login": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Check an admin password",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "password"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "description": "SHA-256 hex."
+                  },
+                  "cf_token": {
+                    "type": "string",
+                    "description": "Turnstile token, when Turnstile is enabled."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open_api/credential_login": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Check an address JWT",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "credential"
+                ],
+                "properties": {
+                  "credential": {
+                    "type": "string",
+                    "description": "Address JWT."
+                  },
+                  "cf_token": {
+                    "type": "string",
+                    "description": "Turnstile token, when Turnstile is enabled."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/open_api/a/{mail_id}/{index}/{expires}/{signature}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Download a webhook attachment link",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The attachment",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "description": "Signed links used by the `${attachmentLinks}` webhook placeholder.",
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "description": "Mail id.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "description": "Attachment index.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expires",
+            "in": "path",
+            "required": true,
+            "description": "Expiry (unix seconds).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "path",
+            "required": true,
+            "description": "Link signature.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/open_api/openapi.json": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "This OpenAPI document",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         }
       }

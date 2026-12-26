@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |API| Swagger UI su `/api-docs/` ha una scheda per API (Mailbox, User, Admin, Public), ognuna solo con le credenziali lette dalle sue route, compilate dalla sessione del sito; le schede Admin e Public sono visibili solo agli admin. Il documento OpenAPI copre ora tutte le route di casella, utente e pubbliche. Il centro utente ha un collegamento in **Documentazione API**.
 - feat: |Actions| `Deploy Frontend` può distribuire il frontend su un Worker di asset statici esistente con il nuovo secret `FRONTEND_WORKER_NAME`, invece di Cloudflare Pages.
 - feat: |Actions| Deploy automatico del Worker e del frontend a ogni push su `main` (i push che modificano solo documentazione, test o Markdown vengono ignorati).
 - feat: |Webhook| Aggiunto un webhook dell’account per utente, attivato per tutti gli indirizzi collegati all’account e configurabile nell’Area utente o tramite `/user_api/webhook/*`.
@@ -42,6 +43,7 @@
 
 ### Correzioni di bug
 
+- fix: |API| La pagina Swagger UI su `/api-docs/` usa ora l’URL del worker del frontend (`VITE_API_BASE` o `API_BASE` a runtime) invece del dominio del frontend, e si carica senza `?api=` quando sono su domini diversi.
 - fix: |Indirizzo| La creazione di un indirizzo da utente autenticato ora applica il limite di indirizzi del ruolo invece di quello globale.
 - fix: |API| Restituire HTTP 400 se il corpo della richiesta contiene JSON non valido.
 - fix: |i18n| Mostra il cinese semplificato al primo posto e l’inglese al secondo nei menu delle lingue senza modificare il rilevamento della lingua del browser.

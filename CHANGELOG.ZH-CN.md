@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |API| `/api-docs/` 的 Swagger UI 按 API 分为标签页（Mailbox、User、Admin、Public），每个标签页只列出其接口需要的凭证，并自动填入站点会话；Admin 和 Public 标签页仅对管理员显示。OpenAPI 文档现已覆盖所有邮箱、用户和公开接口。用户中心新增 **API 文档** 入口。
 - feat: |Actions| `Deploy Frontend` 支持通过新的 `FRONTEND_WORKER_NAME` secret 将前端部署到现有的静态资源 Worker，而不是 Cloudflare Pages。
 - feat: |Actions| 每次推送到 `main` 时自动部署 Worker 和前端（只修改文档、测试或 Markdown 的推送不触发）。
 - feat: |Webhook| 新增按用户的账户 Webhook，绑定到该账户的所有邮箱收信时都会触发，可在用户中心或通过 `/user_api/webhook/*` 配置。
@@ -42,6 +43,7 @@
 
 ### 问题修复
 
+- fix: |API| `/api-docs/` 的 Swagger UI 页面现在使用前端配置的 Worker 地址（`VITE_API_BASE` 或运行时 `API_BASE`），而不是前端域名；前端与 Worker 不在同一域名时无需 `?api=` 也能加载。
 - fix: |地址| 登录用户创建地址时现在会使用角色的地址数量限制，之前错误地使用了全局限制。
 - fix: |API| 请求体 JSON 格式错误时返回 HTTP 400。
 - fix: |i18n| 语言菜单将简体中文排在第一位、英语排在第二位，浏览器语言识别保持不变。

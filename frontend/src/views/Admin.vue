@@ -15,7 +15,7 @@ import {
   AdminPanelSettingsOutlined, InfoOutlined, ApiOutlined,
 } from '@vicons/material'
 import { Telegram as TelegramIcon } from '@vicons/fa'
-import { APP_CONFIG } from '../config'
+import { getApiDocsUrl } from '../utils/api-docs'
 
 import SenderAccess from './admin/SenderAccess.vue'
 import Statistics from "./admin/Statistics.vue"
@@ -93,12 +93,6 @@ const { t, locale } = useScopedI18n('views.Admin')
 
 const showAdminPasswordModal = computed(() => !showAdminPage.value || showAdminAuth.value)
 
-// Swagger UI is served by the frontend at /api-docs/ and reads the worker's OpenAPI document
-const apiDocsUrl = computed(() => {
-  const apiBase = APP_CONFIG.API_BASE.replace(/\/$/, '')
-  return apiBase ? `/api-docs/?api=${encodeURIComponent(apiBase)}` : '/api-docs/'
-})
-
 const dashboardItems = computed<DashboardItem[]>(() => {
   const setup = t('groupSetup')
   const manage = t('groupManage')
@@ -115,7 +109,7 @@ const dashboardItems = computed<DashboardItem[]>(() => {
     { key: 'appearance', label: t('appearance'), icon: PaletteOutlined, group: system },
     { key: 'adminAccount', label: t('adminAccount'), icon: AdminPanelSettingsOutlined, group: system },
     { key: 'about', label: t('about'), icon: InfoOutlined, group: system },
-    { key: 'apiDocs', label: t('apiDocs'), icon: ApiOutlined, group: system, href: apiDocsUrl.value },
+    { key: 'apiDocs', label: t('apiDocs'), icon: ApiOutlined, group: system, href: getApiDocsUrl('admin') },
   ]
   return items.filter((item): item is DashboardItem => !!item)
 })

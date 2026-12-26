@@ -11,11 +11,14 @@ Invia la password di amministrazione nell’header `x-admin-auth` in ogni richie
 | `/admin/*` | `x-admin-auth: <password admin>` |
 | `/api/*` | `Authorization: Bearer <JWT dell’indirizzo>` |
 | `/user_api/*` | `x-user-token: <JWT utente>` |
+| `/admin/*`, limiti del ruolo | `x-user-access-token: <access_token di GET /user_api/settings>` |
 | (tutti) | `x-custom-auth: <password del sito>` se impostata |
 
 ## Swagger UI
 
-Apri `https://<tuo-frontend>/api-docs/` (oppure **Console di amministrazione → Sistema → Documentazione API**). La pagina carica `/open_api/openapi.json` dal worker. Se frontend e worker sono su domini diversi, inserisci l’URL del worker in alto o apri `/api-docs/?api=https://<tuo-worker>`. Fai clic su **Authorize**, inserisci la password per `AdminAuth` e usa **Try it out**.
+Apri `https://<tuo-frontend>/api-docs/` (oppure **Console di amministrazione → Sistema → Documentazione API** oppure **Centro utente → Documentazione API**). La pagina carica `/open_api/openapi.json` dal worker. Usa lo stesso worker del frontend (`VITE_API_BASE` o `API_BASE` nella configurazione runtime), quindi funziona anche se frontend e worker sono su domini diversi. Per caricare un altro worker, inserisci il suo URL in alto o apri `/api-docs/?api=https://<tuo-worker>`.
+
+La pagina ha una scheda per API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) e **Public API** (`/open_api/*`). La finestra **Authorize** di ogni scheda elenca solo le credenziali lette dalle sue route, e le compila dalla tua sessione sul sito (indirizzo corrente, accesso utente, password admin), quindi **Try it out** funziona subito. Le schede Admin e Public compaiono solo se hai effettuato l’accesso come admin (password admin o un utente con ruolo `ADMIN_USER_ROLE`). Sono solo nascoste nella pagina: il documento OpenAPI resta pubblico.
 
 ## Scaricare il documento OpenAPI
 

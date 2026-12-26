@@ -19,6 +19,7 @@
 
 ### 新機能
 
+- feat: |API| `/api-docs/` の Swagger UI を API ごとのタブ（Mailbox、User、Admin、Public）に分け、各タブにはそのルートが使う認証情報だけを表示し、サイトのセッションから自動入力します。Admin と Public のタブは管理者にのみ表示されます。OpenAPI ドキュメントはメールボックス・ユーザー・公開ルートをすべて網羅しました。ユーザーセンターに **API ドキュメント** へのリンクを追加しました。
 - feat: |Actions| 新しい `FRONTEND_WORKER_NAME` secret により、`Deploy Frontend` が Cloudflare Pages ではなく既存の静的アセット Worker にフロントエンドをデプロイできるようになりました。
 - feat: |Actions| `main` へのプッシュごとに Worker とフロントエンドを自動デプロイします（ドキュメント・テスト・Markdown だけの変更は対象外）。
 - feat: |Webhook| アカウントに紐付く全アドレスで動作するユーザー単位のアカウント Webhook を追加しました。ユーザーセンターまたは `/user_api/webhook/*` で設定できます。
@@ -42,6 +43,7 @@
 
 ### バグ修正
 
+- fix: |API| `/api-docs/` の Swagger UI がフロントエンドのドメインではなく、フロントエンドの Worker URL（`VITE_API_BASE` またはランタイムの `API_BASE`）を使うようになり、ドメインが異なっても `?api=` なしで読み込めます。
 - fix: |アドレス| ログイン中のアドレス作成でロールのアドレス数上限が適用されるようになりました（以前は全体の上限が使われていました）。
 - fix: |API| リクエスト本文の JSON 形式が不正な場合に HTTP 400 を返すよう修正。
 - fix: |i18n| ブラウザーの言語判定は変更せず、言語メニューの先頭に簡体字中国語、2 番目に英語を表示。

@@ -11,11 +11,14 @@
 | `/admin/*` | `x-admin-auth: <كلمة مرور المسؤول>` |
 | `/api/*` | `Authorization: Bearer <JWT العنوان>` |
 | `/user_api/*` | `x-user-token: <JWT المستخدم>` |
+| `/admin/*`، حدود الدور | `x-user-access-token: <access_token من GET /user_api/settings>` |
 | (أي مسار) | `x-custom-auth: <كلمة مرور الموقع>` إن وُجدت |
 
 ## Swagger UI
 
-افتح `https://<واجهتك>/api-docs/` (أو **لوحة الإدارة ← النظام ← توثيق API**). تحمّل الصفحة `/open_api/openapi.json` من الـ Worker. إذا كانت الواجهة والـ Worker على نطاقين مختلفين فأدخل عنوان الـ Worker في الحقل أعلى الصفحة أو افتح `/api-docs/?api=https://<worker>`. انقر **Authorize** وأدخل كلمة المرور لـ `AdminAuth` ثم استخدم **Try it out**.
+افتح `https://<واجهتك>/api-docs/` (أو **لوحة الإدارة ← النظام ← توثيق API** أو **مركز المستخدم ← توثيق API**). تحمّل الصفحة `/open_api/openapi.json` من الـ Worker. تستخدم الصفحة نفس الـ Worker الذي تستخدمه الواجهة (`VITE_API_BASE` أو `API_BASE` في إعدادات وقت التشغيل)، لذا تعمل أيضًا عندما تكون الواجهة والـ Worker على نطاقين مختلفين. لتحميل Worker آخر أدخل عنوانه في الحقل أعلى الصفحة أو افتح `/api-docs/?api=https://<worker>`.
+
+في الصفحة تبويب لكل واجهة: **Mailbox API** (`/api/*`) و**User API** (`/user_api/*`) و**Admin API** (`/admin/*`) و**Public API** (`/open_api/*`). نافذة **Authorize** في كل تبويب تعرض فقط بيانات الاعتماد التي تقرؤها مساراته، وتُملأ تلقائيًا من جلستك على الموقع (العنوان الحالي، تسجيل دخول المستخدم، كلمة مرور المسؤول)، لذا يعمل **Try it out** مباشرة. لا يظهر تبويبا Admin وPublic إلا عند تسجيل الدخول كمسؤول (كلمة مرور المسؤول أو مستخدم دوره `ADMIN_USER_ROLE`). الإخفاء في الصفحة فقط: يبقى مستند OpenAPI نفسه عامًا.
 
 ## تنزيل مستند OpenAPI
 

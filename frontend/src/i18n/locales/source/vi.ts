@@ -960,6 +960,7 @@ export const viMessages = {
   "views.User.groupMail": "Thư",
   "views.User.groupAccount": "Tài khoản",
   "views.User.webhook": "Webhook",
+  "views.User.apiDocs": "Tài liệu API",
   "views.user.AccountWebhook.title": "Webhook tài khoản",
   "views.user.AccountWebhook.description": "Một webhook cho toàn bộ tài khoản. Webhook được gọi cho mọi email mà bất kỳ địa chỉ nào liên kết với tài khoản này nhận được, ngoài webhook riêng của địa chỉ đó.",
   "views.admin.Account.webhook": "Webhook",

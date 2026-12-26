@@ -19,6 +19,7 @@
 
 ### Neue Funktionen
 
+- feat: |API| Swagger UI unter `/api-docs/` hat einen Tab pro API (Mailbox, User, Admin, Public) mit nur den Zugangsdaten, die seine Routen lesen, vorausgefüllt aus der Sitzung der Seite; die Tabs Admin und Public sehen nur Admins. Das OpenAPI-Dokument deckt jetzt alle Postfach-, Benutzer- und öffentlichen Routen ab. Das Benutzerzentrum verlinkt sie unter **API-Dokumentation**.
 - feat: |Actions| `Deploy Frontend` kann das Frontend mit dem neuen Secret `FRONTEND_WORKER_NAME` statt auf Cloudflare Pages auf einen bestehenden Static-Assets-Worker deployen.
 - feat: |Actions| Worker und Frontend werden bei jedem Push auf `main` automatisch deployt (Pushes, die nur Doku, Tests oder Markdown ändern, werden übersprungen).
 - feat: |Webhook| Neuer Konto-Webhook pro Benutzer, der für alle mit dem Konto verknüpften Adressen auslöst; einstellbar im Benutzerbereich und über `/user_api/webhook/*`.
@@ -42,6 +43,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |API| Die Swagger-UI-Seite unter `/api-docs/` nutzt jetzt die Worker-URL des Frontends (`VITE_API_BASE` oder Laufzeit-`API_BASE`) statt der Frontend-Domain und lädt auch ohne `?api=`, wenn Frontend und Worker auf verschiedenen Domains liegen.
 - fix: |Adresse| Beim Erstellen einer Adresse als angemeldeter Benutzer gilt jetzt das Adresslimit der Rolle statt des globalen Limits.
 - fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben.
 - fix: |i18n| Vereinfachtes Chinesisch steht in den Sprachmenüs an erster Stelle, Englisch an zweiter. Die Erkennung der Browsersprache bleibt unverändert.
