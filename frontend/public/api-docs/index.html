@@ -8,24 +8,28 @@
   <link rel="stylesheet" href="./swagger-ui.css">
   <style>
     body { margin: 0; background: #f9fafb; font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    .docs-bar { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
-    .docs-bar img { width: 32px; height: 32px; }
-    .docs-bar strong { font-size: 16px; color: #111827; }
-    .docs-bar span { color: #525866; font-size: 13px; }
+    .docs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    .docs-brand { display: flex; align-items: center; gap: 12px; }
+    .docs-brand img { width: 32px; height: 32px; }
+    .docs-brand strong { font-size: 16px; color: #111827; }
+    .docs-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 10px; background: #f3f4f6; }
+    .docs-tabs button { padding: 6px 14px; border: 0; border-radius: 8px; background: transparent; color: #374151; font: inherit; font-size: 14px; cursor: pointer; }
+    .docs-tabs button[aria-selected="true"] { background: #fff; color: #4338ca; font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
     .docs-bar form { margin-inline-start: auto; display: flex; gap: 8px; }
-    .docs-bar input { width: 320px; max-width: 50vw; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; }
-    .docs-bar button { padding: 6px 12px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font: inherit; cursor: pointer; }
+    .docs-bar input { width: 320px; max-width: 60vw; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; }
+    .docs-bar form button { padding: 6px 12px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font: inherit; cursor: pointer; }
     .docs-error { margin: 24px; padding: 16px; border-radius: 10px; background: #fef2f2; color: #991b1b; }
     .swagger-ui .topbar { display: none; }
+    .swagger-ui .info { margin: 24px 0 12px; }
   </style>
 </head>
 <body>
   <div class="docs-bar">
-    <img src="/logo.svg" alt="">
-    <div>
-      <strong>API documentation</strong><br>
-      <span>Authorize with <code>x-admin-auth</code> to try the admin routes.</span>
+    <div class="docs-brand">
+      <img src="/logo.svg" alt="">
+      <strong>API documentation</strong>
     </div>
+    <div class="docs-tabs" id="docs-tabs" role="tablist" aria-label="API"></div>
     <form id="api-form">
       <input id="api-input" type="url" placeholder="Worker URL (empty = this site)" aria-label="Worker URL">
       <button type="submit">Load</button>
@@ -37,7 +41,43 @@
   <script>
     // The worker URL comes from ?api=, else the app's runtime config (#app-config in
     // the site's index.html), else the build's VITE_API_BASE (./config.json), else this origin.
+    //
+    // The document is split into one tab per API. Each tab only lists the security
+    // schemes its routes read, and they are filled in from the session the site
+    // keeps in localStorage (admin password, user token, current address).
+    // The Admin and Public tabs are only shown to admins.
     (function () {
+      var TABS = [
+        {
+          id: 'mailbox', label: 'Mailbox API', prefixes: ['/api/', '/external/api/'],
+          intro: 'Routes of one address (mailbox).\n\n'
+            + '**Authorize → `AddressJwt`** with the address JWT, sent as `Authorization: Bearer <jwt>`. '
+            + 'You get it from `POST /api/new_address`, `POST /api/address_login` or `GET /user_api/bind_address_jwt/{address_id}`.\n\n'
+            + '`UserAccessToken` is optional: it applies the send and address limits of your user role.',
+        },
+        {
+          id: 'user', label: 'User API', prefixes: ['/user_api/'],
+          intro: 'Routes of a user account.\n\n'
+            + '**Authorize → `UserToken`** with the JWT from `POST /user_api/login`, sent as `x-user-token`. '
+            + '`POST /user_api/bind_address` also needs `AddressJwt` of the address to bind.\n\n'
+            + '`UserAccessToken` (the `access_token` of `GET /user_api/settings`) is optional and applies the limits of your role.',
+        },
+        {
+          id: 'admin', label: 'Admin API', prefixes: ['/admin/'], admin: true,
+          intro: 'Admin routes.\n\n'
+            + '**Authorize → `AdminAuth`** with the admin password (one of `ADMIN_PASSWORDS`), sent as `x-admin-auth`, '
+            + 'or **`UserAccessToken`** when your user role is `ADMIN_USER_ROLE`.',
+        },
+        {
+          id: 'public', label: 'Public API', prefixes: ['/open_api/'], admin: true,
+          intro: 'Routes that need no credential, not even the site password.',
+        },
+      ];
+      var SCHEME_LABELS = {
+        AdminAuth: 'admin password', UserAccessToken: 'role token', UserToken: 'user token',
+        AddressJwt: 'address', CustomAuth: 'site password',
+      };
+
       var trim = function (value) { return typeof value === 'string' ? value.trim().replace(/\/+$/, '') : ''; };
       var params = new URLSearchParams(location.search);
       var api = trim(params.get('api'));
@@ -48,11 +88,14 @@
         var next = new URL(location.href);
         if (input.value) next.searchParams.set('api', trim(input.value));
         else next.searchParams.delete('api');
+        next.hash = '';
         location.href = next.toString();
       });
 
-      var readJson = function (url) {
-        return fetch(url).then(function (res) { return res.ok ? res.json() : {}; }).catch(function () { return {}; });
+      var readJson = function (url, headers) {
+        return fetch(url, { headers: headers || {} })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .catch(function () { return null; });
       };
       var readRuntimeConfig = function () {
         return fetch(new URL('../', location.href)).then(function (res) { return res.ok ? res.text() : ''; })
@@ -65,39 +108,168 @@
       };
       var resolveBase = api ? Promise.resolve(api) : Promise.all([readRuntimeConfig(), readJson('./config.json')])
         .then(function (configs) {
-          var runtime = configs[0].API_BASE, build = configs[1].API_BASE;
+          var runtime = configs[0].API_BASE, build = (configs[1] || {}).API_BASE;
           return (typeof runtime === 'string' ? trim(runtime) : trim(build)) || location.origin;
         });
 
+      // the frontend stores these with VueUse useStorage (raw strings)
+      var stored = function (key) {
+        try { return (localStorage.getItem(key) || '').trim(); } catch (e) { return ''; }
+      };
+      var session = {
+        adminAuth: stored('adminAuth'), addressJwt: stored('jwt'), userToken: stored('userJwt'), sitePassword: stored('auth'),
+      };
+      var jwtPayload = function (token) {
+        try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; }
+      };
+
+      var loadSession = function (base) {
+        var siteHeaders = session.sitePassword ? { 'x-custom-auth': session.sitePassword } : {};
+        return Promise.all([
+          readJson(base + '/open_api/settings'),
+          session.userToken
+            ? readJson(base + '/user_api/settings', Object.assign({ 'x-user-token': session.userToken }, siteHeaders))
+            : Promise.resolve(null),
+        ]).then(function (results) {
+          var openSettings = results[0] || {}, user = results[1] || {};
+          return {
+            hasSitePassword: !!openSettings.needAuth || !!session.sitePassword,
+            isAdmin: !!session.adminAuth || !!user.is_admin || !!openSettings.disableAdminPasswordCheck,
+            values: {
+              AdminAuth: session.adminAuth,
+              AddressJwt: session.addressJwt,
+              UserToken: session.userToken,
+              UserAccessToken: user.access_token || '',
+              CustomAuth: session.sitePassword,
+            },
+            address: jwtPayload(session.addressJwt).address || '',
+            userEmail: user.user_email || '',
+          };
+        });
+      };
+
+      var tabSpec = function (spec, tab, state) {
+        var paths = {}, tags = {}, schemes = {};
+        Object.keys(spec.paths).forEach(function (path) {
+          if (!tab.prefixes.some(function (prefix) { return path.indexOf(prefix) === 0; })) return;
+          paths[path] = spec.paths[path];
+          Object.keys(paths[path]).forEach(function (method) {
+            var operation = paths[path][method];
+            (operation.tags || []).forEach(function (tag) { tags[tag] = true; });
+            (operation.security || []).forEach(function (requirement) {
+              Object.keys(requirement).forEach(function (name) { schemes[name] = true; });
+            });
+          });
+        });
+        if (state.hasSitePassword && tab.id !== 'public') schemes.CustomAuth = true;
+        // the main credential of the tab first in the Authorize dialog
+        var order = ['AdminAuth', 'AddressJwt', 'UserToken', 'UserAccessToken', 'CustomAuth'];
+        var securitySchemes = {};
+        Object.keys(schemes).sort(function (a, b) {
+          if (tab.id === 'user' && (a === 'AddressJwt' || b === 'AddressJwt')) return a === 'AddressJwt' ? 1 : -1;
+          return order.indexOf(a) - order.indexOf(b);
+        }).forEach(function (name) {
+          if (spec.components.securitySchemes[name]) securitySchemes[name] = spec.components.securitySchemes[name];
+        });
+        var filled = Object.keys(securitySchemes).filter(function (name) { return state.values[name]; });
+        var notes = filled.map(function (name) {
+          var detail = name === 'AddressJwt' && state.address ? ' (' + state.address + ')'
+            : (name === 'UserToken' || name === 'UserAccessToken') && state.userEmail ? ' (' + state.userEmail + ')' : '';
+          return '`' + name + '` = your ' + SCHEME_LABELS[name] + detail;
+        });
+        var description = tab.intro
+          + (state.hasSitePassword && tab.id !== 'public' ? '\n\nThis site has a password: `CustomAuth` (`x-custom-auth`) is sent with every call.' : '')
+          + (notes.length ? '\n\n**Filled in from your session:** ' + notes.join(', ') + '.' : '')
+          + '\n\nErrors are returned as plain text with a 4xx/5xx status. `x-lang` selects their language.';
+        return Object.assign({}, spec, {
+          info: Object.assign({}, spec.info, { title: 'Temp Mail ' + tab.label, description: description }),
+          servers: [{ url: state.base }],
+          tags: (spec.tags || []).filter(function (tag) { return tags[tag.name]; }),
+          paths: paths,
+          components: Object.assign({}, spec.components, { securitySchemes: securitySchemes }),
+        });
+      };
+
+      var render = function (spec, tab, state) {
+        var old = document.getElementById('swagger-ui');
+        var mount = document.createElement('div');
+        mount.id = 'swagger-ui';
+        old.parentNode.replaceChild(mount, old);
+        var partial = tabSpec(spec, tab, state);
+        var ui = SwaggerUIBundle({
+          spec: partial,
+          dom_id: '#swagger-ui',
+          deepLinking: true,
+          docExpansion: 'none',
+          filter: true,
+          tryItOutEnabled: false,
+          presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+          layout: 'StandaloneLayout',
+          // the site password is not part of each route's security, add it here
+          requestInterceptor: function (request) {
+            var authorized = ui.authSelectors.authorized().toJS();
+            var password = authorized.CustomAuth && authorized.CustomAuth.value;
+            if (password && !request.headers['x-custom-auth']) request.headers['x-custom-auth'] = password;
+            return request;
+          },
+          onComplete: function () {
+            // onComplete can run before SwaggerUIBundle() returns
+            setTimeout(function () {
+              Object.keys(partial.components.securitySchemes).forEach(function (name) {
+                if (state.values[name]) ui.preauthorizeApiKey(name, state.values[name]);
+              });
+            });
+          },
+        });
+        window.ui = ui;
+      };
+
+      var showError = function (base, error) {
+        var box = document.createElement('div');
+        box.className = 'docs-error';
+        box.textContent = 'Could not load ' + base + '/open_api/openapi.json (' + error.message + '). '
+          + 'Enter the worker URL above, e.g. https://temp-email-api.example.com';
+        document.getElementById('swagger-ui').appendChild(box);
+      };
+
       resolveBase.then(function (base) {
         if (!api) input.placeholder = 'Worker URL (empty = ' + base + ')';
-        fetch(base + '/open_api/openapi.json')
-          .then(function (res) {
-            if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
-            return res.json();
-          })
-          .then(function (spec) {
-            // send "Try it out" requests to the same worker the spec came from
-            spec.servers = [{ url: base }];
-            window.ui = SwaggerUIBundle({
-              spec: spec,
-              dom_id: '#swagger-ui',
-              deepLinking: true,
-              persistAuthorization: true,
-              docExpansion: 'none',
-              filter: true,
-              tryItOutEnabled: false,
-              presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
-              layout: 'StandaloneLayout',
+        var specRequest = fetch(base + '/open_api/openapi.json').then(function (res) {
+          if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+          return res.json();
+        });
+        return Promise.all([specRequest, loadSession(base)]).then(function (results) {
+          var spec = results[0], state = results[1];
+          state.base = base;
+          var tabs = TABS.filter(function (tab) { return !tab.admin || state.isAdmin; });
+          var defaultTab = state.isAdmin ? 'admin' : !session.addressJwt && session.userToken ? 'user' : 'mailbox';
+          var current = tabs.filter(function (tab) { return tab.id === params.get('tab'); })[0]
+            || tabs.filter(function (tab) { return tab.id === defaultTab; })[0];
+          var bar = document.getElementById('docs-tabs');
+          var select = function (tab, updateUrl) {
+            current = tab;
+            Array.prototype.forEach.call(bar.children, function (button) {
+              button.setAttribute('aria-selected', String(button.dataset.tab === tab.id));
             });
-          })
-          .catch(function (error) {
-            var box = document.createElement('div');
-            box.className = 'docs-error';
-            box.textContent = 'Could not load ' + base + '/open_api/openapi.json (' + error.message + '). '
-              + 'Enter the worker URL above, e.g. https://temp-email-api.example.com';
-            document.getElementById('swagger-ui').appendChild(box);
+            if (updateUrl) {
+              var next = new URL(location.href);
+              next.searchParams.set('tab', tab.id);
+              next.hash = '';
+              history.replaceState(null, '', next.toString());
+            }
+            render(spec, tab, state);
+          };
+          tabs.forEach(function (tab) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('role', 'tab');
+            button.dataset.tab = tab.id;
+            button.textContent = tab.label;
+            button.addEventListener('click', function () { if (tab !== current) select(tab, true); });
+            bar.appendChild(button);
           });
+          select(current, false);
+        }).catch(function (error) { showError(base, error); });
       });
     })();
   </script>

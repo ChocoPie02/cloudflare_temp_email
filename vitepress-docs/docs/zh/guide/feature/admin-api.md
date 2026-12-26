@@ -11,11 +11,14 @@
 | `/admin/*` | `x-admin-auth: <管理员密码>` |
 | `/api/*` | `Authorization: Bearer <邮箱 JWT>` |
 | `/user_api/*` | `x-user-token: <用户 JWT>` |
+| `/admin/*`、角色限制 | `x-user-access-token: <GET /user_api/settings 返回的 access_token>` |
 | （任意） | 设置了站点密码时：`x-custom-auth: <站点密码>` |
 
 ## Swagger UI
 
-打开 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系统 → API 文档**）。页面会从 Worker 加载 `/open_api/openapi.json`。它使用与前端相同的 Worker（`VITE_API_BASE`，或运行时配置中的 `API_BASE`），因此前端与 Worker 不在同一域名时也能直接使用。若要加载其他 Worker，在顶部输入框填写其地址，或打开 `/api-docs/?api=https://<你的 worker>`。点击 **Authorize**，为 `AdminAuth` 填入管理员密码，即可对任意接口使用 **Try it out**。
+打开 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系统 → API 文档**）。页面会从 Worker 加载 `/open_api/openapi.json`。它使用与前端相同的 Worker（`VITE_API_BASE`，或运行时配置中的 `API_BASE`），因此前端与 Worker 不在同一域名时也能直接使用。若要加载其他 Worker，在顶部输入框填写其地址，或打开 `/api-docs/?api=https://<你的 worker>`。
+
+页面按 API 分为多个标签页：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）和 **Public API**（`/open_api/*`）。每个标签页的 **Authorize** 对话框只列出其接口需要的凭证，并会自动填入你在站点上的会话（当前地址、用户登录、管理员密码），因此可以直接使用 **Try it out**。只有以管理员身份登录时（管理员密码，或角色为 `ADMIN_USER_ROLE` 的用户）才会显示 Admin 和 Public 标签页。这只是在页面中隐藏，OpenAPI 文档本身仍然公开。
 
 ## 下载 OpenAPI 文档
 

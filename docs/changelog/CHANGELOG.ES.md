@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |API| Swagger UI en `/api-docs/` tiene una pestaña por API (Mailbox, User, Admin, Public), cada una solo con las credenciales que leen sus rutas, rellenadas con la sesión del sitio; las pestañas Admin y Public solo se muestran a administradores. El documento OpenAPI cubre ahora todas las rutas de buzón, usuario y públicas.
 - feat: |Actions| `Deploy Frontend` puede desplegar el frontend en un Worker de recursos estáticos existente con el nuevo secret `FRONTEND_WORKER_NAME`, en lugar de Cloudflare Pages.
 - feat: |Actions| Despliega el Worker y el frontend automáticamente con cada push a `main` (se omiten los pushes que solo cambian documentación, tests o Markdown).
 - feat: |Webhook| Añade un webhook de cuenta por usuario que se dispara para todas las direcciones vinculadas a la cuenta, configurable en el Centro de usuario y mediante `/user_api/webhook/*`.

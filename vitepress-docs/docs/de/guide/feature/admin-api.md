@@ -11,11 +11,14 @@ Sende das Admin-Passwort bei jeder `/admin/*`-Anfrage im Header `x-admin-auth`. 
 | `/admin/*` | `x-admin-auth: <Admin-Passwort>` |
 | `/api/*` | `Authorization: Bearer <Adress-JWT>` |
 | `/user_api/*` | `x-user-token: <Benutzer-JWT>` |
+| `/admin/*`, Rollenlimits | `x-user-access-token: <access_token aus GET /user_api/settings>` |
 | (alle) | `x-custom-auth: <Seitenpasswort>`, falls gesetzt |
 
 ## Swagger UI
 
-Öffne `https://<dein-frontend>/api-docs/` (oder **Admin-Konsole → System → API-Dokumentation**). Die Seite lädt `/open_api/openapi.json` vom Worker. Sie nutzt denselben Worker wie das Frontend (`VITE_API_BASE` oder `API_BASE` in der Laufzeitkonfiguration) und funktioniert daher auch, wenn Frontend und Worker auf verschiedenen Domains liegen. Für einen anderen Worker trage oben dessen URL ein oder öffne `/api-docs/?api=https://<dein-worker>`. Klicke auf **Authorize**, gib bei `AdminAuth` das Admin-Passwort ein und nutze **Try it out**.
+Öffne `https://<dein-frontend>/api-docs/` (oder **Admin-Konsole → System → API-Dokumentation**). Die Seite lädt `/open_api/openapi.json` vom Worker. Sie nutzt denselben Worker wie das Frontend (`VITE_API_BASE` oder `API_BASE` in der Laufzeitkonfiguration) und funktioniert daher auch, wenn Frontend und Worker auf verschiedenen Domains liegen. Für einen anderen Worker trage oben dessen URL ein oder öffne `/api-docs/?api=https://<dein-worker>`.
+
+Die Seite hat einen Tab pro API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) und **Public API** (`/open_api/*`). Der **Authorize**-Dialog jedes Tabs zeigt nur die Zugangsdaten, die seine Routen lesen, und füllt sie aus deiner Sitzung auf der Seite aus (aktuelle Adresse, Benutzer-Login, Admin-Passwort), sodass **Try it out** sofort funktioniert. Die Tabs Admin und Public erscheinen nur, wenn du als Admin angemeldet bist (Admin-Passwort oder ein Benutzer mit der Rolle `ADMIN_USER_ROLE`). Sie werden nur auf der Seite ausgeblendet: Das OpenAPI-Dokument selbst bleibt öffentlich.
 
 ## OpenAPI-Dokument herunterladen
 

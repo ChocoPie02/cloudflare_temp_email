@@ -11,11 +11,14 @@ Envía la contraseña de administrador en la cabecera `x-admin-auth` en cada pet
 | `/admin/*` | `x-admin-auth: <contraseña de admin>` |
 | `/api/*` | `Authorization: Bearer <JWT de la dirección>` |
 | `/user_api/*` | `x-user-token: <JWT del usuario>` |
+| `/admin/*`, límites del rol | `x-user-access-token: <access_token de GET /user_api/settings>` |
 | (cualquiera) | `x-custom-auth: <contraseña del sitio>` si existe |
 
 ## Swagger UI
 
-Abre `https://<tu-frontend>/api-docs/` (o **Consola de administración → Sistema → Documentación de la API**). La página carga `/open_api/openapi.json` desde el worker. Usa el mismo worker que el frontend (`VITE_API_BASE` o `API_BASE` en la configuración en tiempo de ejecución), así que también funciona si frontend y worker están en dominios distintos. Para cargar otro worker, escribe su URL arriba o abre `/api-docs/?api=https://<tu-worker>`. Pulsa **Authorize**, introduce la contraseña en `AdminAuth` y usa **Try it out**.
+Abre `https://<tu-frontend>/api-docs/` (o **Consola de administración → Sistema → Documentación de la API**). La página carga `/open_api/openapi.json` desde el worker. Usa el mismo worker que el frontend (`VITE_API_BASE` o `API_BASE` en la configuración en tiempo de ejecución), así que también funciona si frontend y worker están en dominios distintos. Para cargar otro worker, escribe su URL arriba o abre `/api-docs/?api=https://<tu-worker>`.
+
+La página tiene una pestaña por API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) y **Public API** (`/open_api/*`). El diálogo **Authorize** de cada pestaña solo muestra las credenciales que leen sus rutas, y se rellenan con tu sesión del sitio (dirección actual, inicio de sesión de usuario, contraseña de administrador), así que **Try it out** funciona al instante. Las pestañas Admin y Public solo aparecen si has iniciado sesión como administrador (contraseña de administrador o un usuario con el rol `ADMIN_USER_ROLE`). Solo se ocultan en la página: el documento OpenAPI sigue siendo público.
 
 ## Descargar el documento OpenAPI
 

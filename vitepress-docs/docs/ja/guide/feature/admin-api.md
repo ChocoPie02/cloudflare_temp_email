@@ -11,11 +11,14 @@
 | `/admin/*` | `x-admin-auth: <管理者パスワード>` |
 | `/api/*` | `Authorization: Bearer <アドレス JWT>` |
 | `/user_api/*` | `x-user-token: <ユーザー JWT>` |
+| `/admin/*`、ロールの上限 | `x-user-access-token: <GET /user_api/settings の access_token>` |
 | （すべて） | 設定時は `x-custom-auth: <サイトパスワード>` |
 
 ## Swagger UI
 
-`https://<フロントエンド>/api-docs/`（または **管理コンソール → システム → API ドキュメント**）を開きます。ページは Worker から `/open_api/openapi.json` を読み込みます。フロントエンドと同じ Worker（`VITE_API_BASE`、またはランタイム設定の `API_BASE`）を使うため、ドメインが異なっていてもそのまま動作します。別の Worker を読み込むには、上部の入力欄に URL を入れるか、`/api-docs/?api=https://<worker>` を開いてください。**Authorize** で `AdminAuth` に管理者パスワードを入れると、各ルートで **Try it out** が使えます。
+`https://<フロントエンド>/api-docs/`（または **管理コンソール → システム → API ドキュメント**）を開きます。ページは Worker から `/open_api/openapi.json` を読み込みます。フロントエンドと同じ Worker（`VITE_API_BASE`、またはランタイム設定の `API_BASE`）を使うため、ドメインが異なっていてもそのまま動作します。別の Worker を読み込むには、上部の入力欄に URL を入れるか、`/api-docs/?api=https://<worker>` を開いてください。
+
+ページは API ごとのタブに分かれています：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）、**Public API**（`/open_api/*`）。各タブの **Authorize** ダイアログにはそのルートが使う認証情報だけが表示され、サイトのセッション（現在のアドレス、ユーザーログイン、管理者パスワード）から自動入力されるので、すぐに **Try it out** を使えます。Admin と Public のタブは管理者としてログインしているとき（管理者パスワード、またはロールが `ADMIN_USER_ROLE` のユーザー）だけ表示されます。ページ上で隠すだけで、OpenAPI ドキュメント自体は公開のままです。
 
 ## OpenAPI ドキュメントのダウンロード
 

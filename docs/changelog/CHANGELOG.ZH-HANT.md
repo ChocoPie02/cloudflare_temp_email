@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |API| `/api-docs/` 的 Swagger UI 依 API 分為分頁（Mailbox、User、Admin、Public），每個分頁只列出其介面需要的憑證，並自動填入網站工作階段；Admin 與 Public 分頁僅對管理員顯示。OpenAPI 文件現已涵蓋所有信箱、使用者與公開介面。
 - feat: |Actions| `Deploy Frontend` 支援透過新的 `FRONTEND_WORKER_NAME` secret 將前端部署到現有的靜態資源 Worker，而非 Cloudflare Pages。
 - feat: |Actions| 每次推送到 `main` 時自動部署 Worker 與前端（只修改文件、測試或 Markdown 的推送不觸發）。
 - feat: |Webhook| 新增依使用者的帳戶 Webhook，綁定到該帳戶的所有信箱收信時都會觸發，可在使用者中心或透過 `/user_api/webhook/*` 設定。
