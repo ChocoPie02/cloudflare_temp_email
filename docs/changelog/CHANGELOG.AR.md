@@ -19,6 +19,7 @@
 
 ### الميزات
 
+- feat: |Actions| نشر الـ Worker والواجهة تلقائيًا مع كل دفع إلى `main` (تُتخطى الدفعات التي تغيّر التوثيق أو الاختبارات أو Markdown فقط).
 - feat: |Webhook| إضافة Webhook للحساب لكل مستخدم يعمل لجميع العناوين المرتبطة بالحساب، ويمكن ضبطه من مركز المستخدم أو عبر `/user_api/webhook/*`.
 - feat: |Webhook| قبول حقل `webhook` اختياري عند إنشاء عنوان (`/admin/new_address` و`/api/new_address`) أو مستخدم (`/admin/users`)، وإضافة مسارات للمسؤول لقراءة Webhook أي عنوان أو مستخدم وحفظه وإزالته.
 - feat: |API| نشر مستند OpenAPI 3.1 على `/open_api/openapi.json` وصفحة Swagger UI على `/api-docs/` مع دليل لواجهة الإدارة وأمثلة.

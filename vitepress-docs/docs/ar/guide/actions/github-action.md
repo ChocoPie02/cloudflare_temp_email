@@ -61,6 +61,7 @@ For `PAGE_TOML`ضعي أعلى المستويات `name` إلى... Cloudflare Pa
 - اعثر على `Deploy Backend` ونقر `Run workflow` لاختيار فرع ونشره يدويا
 - إذا كنت بحاجة إلى واجهة منفصلة ونشر خلفي يتحدث إلى Worker مباشرة، يجد `Deploy Frontend` ويضغط `Run workflow` لاختيار فرع ونشر يدويا
 - إذا كنت بحاجة إلى نشر الصفحات مع المهام التي ترسل طلبات الدعم، تجد `Deploy Frontend with page function` ونقر `Run workflow` لنشرها يدويا
+- كل دفع (push) إلى `main` يشغّل هذه الـ workflows تلقائيًا أيضًا. الدفعات التي تغيّر Markdown أو `docs/` أو `vitepress-docs/` أو `e2e/` فقط لا تنشر، ويتخطى الـ workflowان الخاصان بالواجهة النشر إذا لم يُضبط `FRONTEND_NAME` أو `PAGE_TOML`. يحتاج `Deploy Backend` إلى `BACKEND_TOML`؛ عطّله إن كنت لا تنشر الـ Worker من GitHub.
 
 قبل اختبار البريد القادم، وضع البريد الإلكتروني Routing وتوجيه قاعدة الصيد إلى المنتشرة Worker. [Email Routing](../email-routing)
 

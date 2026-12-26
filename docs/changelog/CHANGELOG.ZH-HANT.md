@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |Actions| 每次推送到 `main` 時自動部署 Worker 與前端（只修改文件、測試或 Markdown 的推送不觸發）。
 - feat: |Webhook| 新增依使用者的帳戶 Webhook，綁定到該帳戶的所有信箱收信時都會觸發，可在使用者中心或透過 `/user_api/webhook/*` 設定。
 - feat: |Webhook| 建立信箱（`/admin/new_address`、`/api/new_address`）或使用者（`/admin/users`）時可直接傳入 `webhook`，並新增管理員介面讀取、儲存、刪除任一信箱或使用者的 Webhook。
 - feat: |API| 在 `/open_api/openapi.json` 提供 OpenAPI 3.1 文件，在 `/api-docs/` 提供 Swagger UI 頁面，並新增管理員 API 指南與範例。

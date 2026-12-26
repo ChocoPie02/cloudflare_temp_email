@@ -61,6 +61,7 @@ En `PAGE_TOML`, pon el nombre del proyecto de Cloudflare Pages en el campo `name
 - Encuentra `Deploy Backend` y haz clic en `Run workflow` para seleccionar una rama y desplegar manualmente.
 - Si necesita una implementación separada de frontend y backend que se comunica directamente con Worker, busque `Deploy Frontend` y haga clic en `Run workflow` para seleccionar una rama y desplegar manualmente.
 - Si necesita la implementación de Páginas con las Funciones de Página que redirigen las solicitudes de backend, busque `Deploy Frontend with page function` y haga clic en `Run workflow` para implementarlo manualmente.
+- Cada push a `main` también ejecuta estos workflows automáticamente. Los pushes que solo cambian Markdown, `docs/`, `vitepress-docs/` o `e2e/` no despliegan, y los dos workflows de frontend omiten el despliegue si falta `FRONTEND_NAME` o `PAGE_TOML`. `Deploy Backend` necesita `BACKEND_TOML`; desactívalo si no despliegas el Worker desde GitHub.
 
 Antes de probar la recepción, activa Email Routing y dirige la regla Catch-all al Worker desplegado. [Configurar el enrutamiento](../email-routing)
 

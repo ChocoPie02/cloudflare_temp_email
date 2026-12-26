@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- feat: |Actions| Deploy automatico del Worker e del frontend a ogni push su `main` (i push che modificano solo documentazione, test o Markdown vengono ignorati).
 - feat: |Webhook| Aggiunto un webhook dell’account per utente, attivato per tutti gli indirizzi collegati all’account e configurabile nell’Area utente o tramite `/user_api/webhook/*`.
 - feat: |Webhook| Alla creazione di un indirizzo (`/admin/new_address`, `/api/new_address`) o di un utente (`/admin/users`) si può passare un `webhook` facoltativo; nuove rotte admin leggono, salvano e rimuovono il webhook di qualsiasi indirizzo o utente.
 - feat: |API| Pubblicato un documento OpenAPI 3.1 su `/open_api/openapi.json` e una pagina Swagger UI su `/api-docs/`, con una guida all’API di amministrazione ed esempi.

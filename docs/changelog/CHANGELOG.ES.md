@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |Actions| Despliega el Worker y el frontend automáticamente con cada push a `main` (se omiten los pushes que solo cambian documentación, tests o Markdown).
 - feat: |Webhook| Añade un webhook de cuenta por usuario que se dispara para todas las direcciones vinculadas a la cuenta, configurable en el Centro de usuario y mediante `/user_api/webhook/*`.
 - feat: |Webhook| Acepta un `webhook` opcional al crear una dirección (`/admin/new_address`, `/api/new_address`) o un usuario (`/admin/users`), y añade rutas de administración para leer, guardar y eliminar el webhook de cualquier dirección o usuario.
 - feat: |API| Publica un documento OpenAPI 3.1 en `/open_api/openapi.json` y una página Swagger UI en `/api-docs/`, con una guía de la API de administración y ejemplos.
