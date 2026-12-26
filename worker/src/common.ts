@@ -9,6 +9,9 @@ import { CONSTANTS } from './constants';
 import { AdminWebhookSettings, ExtractResult, WebhookMail, WebhookSettings } from './models';
 import i18n from './i18n';
 import { formatWebhookBody, getWebhookAttachments } from './utils/webhook';
+import {
+    deleteAddressWebhook, getAccountWebhook, getAddressOwnerId, getAddressWebhook
+} from './utils/webhook_store';
 import { validateOutboundUrl } from './utils/ssrf';
 import { compileFilter, type FilterValues } from './utils/filter';
 import { commonParseMail } from './utils/mail_parser';
@@ -559,6 +562,7 @@ export const deleteAddressWithData = async (
     }
     // unbind telegram
     await unbindTelegramByAddress(c, address);
+    await deleteAddressWebhook(c, address);
     const success = await batchDeleteAddressWithData(c, 'id = ? AND name = ?', [address_id, address]);
     if (!success) {
         throw new Error(msgs.OperationFailedMsg)
@@ -783,14 +787,20 @@ export async function triggerWebhook(
         webhookList.push(adminMailWebhookSettings)
     }
 
-    // user mail webhook
+    // address (mailbox) webhook and user account webhook
     const adminSettings = await c.env.KV.get<AdminWebhookSettings>(CONSTANTS.WEBHOOK_KV_SETTINGS_KEY, "json");
     if (!adminSettings?.enableAllowList || adminSettings?.allowList.includes(address)) {
-        const settings = await c.env.KV.get<WebhookSettings>(
-            `${CONSTANTS.WEBHOOK_KV_USER_SETTINGS_KEY}:${address}`, "json"
-        );
+        const settings = await getAddressWebhook(c, address);
         if (settings?.enabled) {
             webhookList.push(settings)
+        }
+        // account webhook: one setting per user, applied to every bound address
+        const ownerId = await getAddressOwnerId(c, address);
+        if (ownerId) {
+            const accountSettings = await getAccountWebhook(c, ownerId);
+            if (accountSettings?.enabled) {
+                webhookList.push(accountSettings)
+            }
         }
     }
 

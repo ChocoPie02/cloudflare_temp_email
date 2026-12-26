@@ -111,6 +111,8 @@ app.use('/*', async (c, next) => {
 		c.req.path.startsWith("/api/webhook")
 		|| c.req.path.startsWith("/admin/webhook")
 		|| c.req.path.startsWith("/admin/mail_webhook")
+		|| c.req.path.startsWith("/user_api/webhook")
+		|| /^\/admin\/(address|users)\/[^/]+\/webhook$/.test(c.req.path)
 	) {
 		if (!c.env.KV) {
 			return c.text(msgs.KVNotAvailableMsg, 400);

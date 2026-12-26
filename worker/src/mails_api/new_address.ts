@@ -6,6 +6,10 @@ import { newAddress, getAddressPrefix } from '../common'
 import { generateRandomName } from '../utils/address_creation'
 import { shouldRejectExpiryInput } from '../utils/address_expiry'
 import { CONSTANTS } from '../constants'
+import {
+    isAddressAllowedForWebhook, isWebhookAvailable, normalizeWebhookSettings,
+    saveAddressWebhook, validateWebhookSettings
+} from '../utils/webhook_store';
 
 const createNewAddress = async (c: Context<HonoCustomType>) => {
     const msgs = i18n.getMessagesbyContext(c);
@@ -30,9 +34,18 @@ const createNewAddress = async (c: Context<HonoCustomType>) => {
     }
 
     // eslint-disable-next-line prefer-const
-    let { name, domain, cf_token, enableRandomSubdomain, expiresAt } = await c.req.json();
+    let { name, domain, cf_token, enableRandomSubdomain, expiresAt, webhook } = await c.req.json();
     if (shouldRejectExpiryInput(c, expiresAt)) {
         return c.text(msgs.AddressExpiryDisabledMsg, 403)
+    }
+    // optional webhook, validated before the address is created
+    const hasWebhook = webhook !== undefined && webhook !== null;
+    if (hasWebhook) {
+        if (!isWebhookAvailable(c)) {
+            return c.text(msgs.WebhookNotEnabledMsg, 400)
+        }
+        const webhookError = validateWebhookSettings(c, webhook);
+        if (webhookError) return c.text(webhookError, 400);
     }
     // check cf turnstile
     try {
@@ -74,6 +87,10 @@ const createNewAddress = async (c: Context<HonoCustomType>) => {
             sourceMeta,
             expiresAt,
         });
+        // the admin allow-list still applies to address webhooks
+        if (hasWebhook && await isAddressAllowedForWebhook(c, res.address)) {
+            await saveAddressWebhook(c, res.address, normalizeWebhookSettings(webhook));
+        }
         return c.json(res);
     } catch (e) {
         const reason = [

@@ -7,6 +7,10 @@ import { newAddress, handleListQuery } from '../common'
 import { shouldRejectExpiryInput } from '../utils/address_expiry'
 import { prepareRevokeSender } from '../mails_api/send_balance'
 import { unbindTelegramByAddress } from '../telegram_api/common'
+import {
+    deleteAddressWebhook, isWebhookAvailable, normalizeWebhookSettings,
+    saveAddressWebhook, validateWebhookSettings
+} from '../utils/webhook_store'
 
 const listAddresses = async (c: Context<HonoCustomType>) => {
     const { limit, offset, query, sort_by, sort_order } = c.req.query();
@@ -49,13 +53,21 @@ const listAddresses = async (c: Context<HonoCustomType>) => {
 };
 
 const createNewAddress = async (c: Context<HonoCustomType>) => {
-    const { name, domain, enablePrefix, enableRandomSubdomain, expiresAt } = await c.req.json();
+    const { name, domain, enablePrefix, enableRandomSubdomain, expiresAt, webhook } = await c.req.json();
     const msgs = i18n.getMessagesbyContext(c);
     if (!name) {
         return c.text(msgs.RequiredFieldMsg, 400)
     }
     if (shouldRejectExpiryInput(c, expiresAt)) {
         return c.text(msgs.AddressExpiryDisabledMsg, 403)
+    }
+    // optional webhook, validated before the address is created
+    if (webhook !== undefined && webhook !== null) {
+        if (!isWebhookAvailable(c)) {
+            return c.text(msgs.WebhookNotEnabledMsg, 400)
+        }
+        const webhookError = validateWebhookSettings(c, webhook);
+        if (webhookError) return c.text(webhookError, 400);
     }
     try {
         const res = await newAddress(c, {
@@ -68,6 +80,9 @@ const createNewAddress = async (c: Context<HonoCustomType>) => {
             sourceMeta: 'admin',
             expiresAt,
         });
+        if (webhook !== undefined && webhook !== null) {
+            await saveAddressWebhook(c, res.address, normalizeWebhookSettings(webhook));
+        }
         return c.json(res);
     } catch (e) {
         return c.text(`${msgs.FailedCreateAddressMsg}: ${(e as Error).message}`, 400)
@@ -80,7 +95,10 @@ const deleteAddress = async (c: Context<HonoCustomType>) => {
     const address = await c.env.DB.prepare(
         `SELECT name FROM address WHERE id = ?`
     ).bind(id).first<string>('name');
-    if (address) await unbindTelegramByAddress(c, address);
+    if (address) {
+        await unbindTelegramByAddress(c, address);
+        await deleteAddressWebhook(c, address);
+    }
     // single batch runs as one transaction: rows keyed by address name are
     // deleted first and the address row last, so the name subqueries still
     // resolve and a failed statement rolls back the whole deletion

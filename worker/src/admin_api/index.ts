@@ -10,6 +10,7 @@ import cleanup_api from './cleanup_api'
 import admin_user_api from './admin_user_api'
 import webhook_settings from './webhook_settings'
 import mail_webhook_settings from './mail_webhook_settings'
+import entity_webhook_api from './entity_webhook_api'
 import oauth2_settings from './oauth2_settings'
 import worker_config from './worker_config'
 import admin_mail_api from './admin_mail_api'
@@ -85,6 +86,14 @@ api.get('/admin/mail_webhook/settings', mail_webhook_settings.getWebhookSettings
 api.post('/admin/mail_webhook/settings', mail_webhook_settings.saveWebhookSettings)
 api.post('/admin/mail_webhook/test', mail_webhook_settings.testWebhookSettings)
 api.post('/admin/mail_webhook/check_filter', mail_webhook_settings.checkWebhookFilter)
+
+// per-address and per-user webhook settings
+api.get('/admin/address/:id/webhook', entity_webhook_api.getAddressWebhookSettings)
+api.post('/admin/address/:id/webhook', entity_webhook_api.saveAddressWebhookSettings)
+api.delete('/admin/address/:id/webhook', entity_webhook_api.deleteAddressWebhookSettings)
+api.get('/admin/users/:user_id/webhook', entity_webhook_api.getUserWebhookSettings)
+api.post('/admin/users/:user_id/webhook', entity_webhook_api.saveUserWebhookSettings)
+api.delete('/admin/users/:user_id/webhook', entity_webhook_api.deleteUserWebhookSettings)
 
 // worker config
 api.get('/admin/worker/configs', worker_config.getConfig)

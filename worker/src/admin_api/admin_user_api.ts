@@ -6,6 +6,10 @@ import { UserSettings, GeoData, UserInfo, RoleAddressConfig } from "../models";
 import { handleListQuery } from '../common'
 import UserBindAddressModule from '../user_api/bind_address';
 import i18n from '../i18n';
+import {
+    deleteAccountWebhook, isWebhookAvailable, normalizeWebhookSettings,
+    saveAccountWebhook, validateWebhookSettings
+} from '../utils/webhook_store';
 
 export default {
     getSetting: async (c: Context<HonoCustomType>) => {
@@ -79,9 +83,18 @@ export default {
     },
     createUser: async (c: Context<HonoCustomType>) => {
         const msgs = i18n.getMessagesbyContext(c);
-        const { email, password } = await c.req.json();
+        const { email, password, webhook } = await c.req.json();
         if (!email || !password) {
             return c.text(msgs.InvalidEmailOrPasswordMsg, 400)
+        }
+        // optional account webhook, validated before the user is created
+        const hasWebhook = webhook !== undefined && webhook !== null;
+        if (hasWebhook) {
+            if (!isWebhookAvailable(c)) {
+                return c.text(msgs.WebhookNotEnabledMsg, 400)
+            }
+            const webhookError = validateWebhookSettings(c, webhook);
+            if (webhookError) return c.text(webhookError, 400);
         }
         // geo data
         const reqIp = c.req.raw.headers.get("cf-connecting-ip")
@@ -89,7 +102,7 @@ export default {
         const userInfo = new UserInfo(geoData, email);
         try {
             checkUserPassword(password);
-            const { success } = await c.env.DB.prepare(
+            const { success, meta } = await c.env.DB.prepare(
                 `INSERT INTO users (user_email, password, user_info)`
                 + ` VALUES (?, ?, ?)`
             ).bind(
@@ -97,6 +110,9 @@ export default {
             ).run();
             if (!success) {
                 return c.text(msgs.FailedToRegisterMsg, 500)
+            }
+            if (hasWebhook && meta?.last_row_id) {
+                await saveAccountWebhook(c, meta.last_row_id, normalizeWebhookSettings(webhook));
             }
         } catch (e) {
             const errorMsg = (e as Error).message;
@@ -120,6 +136,7 @@ export default {
         if (!success || !addressSuccess) {
             return c.text(msgs.FailedDeleteUserMsg, 500)
         }
+        await deleteAccountWebhook(c, user_id);
         return c.json({ success: true })
     },
     resetPassword: async (c: Context<HonoCustomType>) => {

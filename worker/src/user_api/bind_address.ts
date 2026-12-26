@@ -1,4 +1,5 @@
 import { Context } from 'hono';
+import { deleteAddressWebhook } from '../utils/webhook_store';
 import { createAddressToken } from '../address_auth';
 
 import { isAddressCountLimitReached } from "../utils"
@@ -239,6 +240,8 @@ const UserBindAddressModule = {
         if (!db_user_address_id) return c.text(msgs.AddressNotBindedMsg, 400)
         // unbind telegram address
         await unbindTelegramByAddress(c, address);
+        // the address webhook belongs to the previous owner
+        await deleteAddressWebhook(c, address);
         // unbind user address
         try {
             const { success } = await c.env.DB.prepare(
