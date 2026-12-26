@@ -15,7 +15,7 @@
 
 ## Swagger UI
 
-افتح `https://<واجهتك>/api-docs/` (أو **لوحة الإدارة ← النظام ← توثيق API**). تحمّل الصفحة `/open_api/openapi.json` من الـ Worker. إذا كانت الواجهة والـ Worker على نطاقين مختلفين فأدخل عنوان الـ Worker في الحقل أعلى الصفحة أو افتح `/api-docs/?api=https://<worker>`. انقر **Authorize** وأدخل كلمة المرور لـ `AdminAuth` ثم استخدم **Try it out**.
+افتح `https://<واجهتك>/api-docs/` (أو **لوحة الإدارة ← النظام ← توثيق API**). تحمّل الصفحة `/open_api/openapi.json` من الـ Worker. تستخدم الصفحة نفس الـ Worker الذي تستخدمه الواجهة (`VITE_API_BASE` أو `API_BASE` في إعدادات وقت التشغيل)، لذا تعمل أيضًا عندما تكون الواجهة والـ Worker على نطاقين مختلفين. لتحميل Worker آخر أدخل عنوانه في الحقل أعلى الصفحة أو افتح `/api-docs/?api=https://<worker>`. انقر **Authorize** وأدخل كلمة المرور لـ `AdminAuth` ثم استخدم **Try it out**.
 
 ## تنزيل مستند OpenAPI
 

@@ -15,7 +15,7 @@
 
 ## Swagger UI
 
-`https://<フロントエンド>/api-docs/`（または **管理コンソール → システム → API ドキュメント**）を開きます。ページは Worker から `/open_api/openapi.json` を読み込みます。フロントエンドと Worker のドメインが異なる場合は、上部の入力欄に Worker の URL を入れるか、`/api-docs/?api=https://<worker>` を開いてください。**Authorize** で `AdminAuth` に管理者パスワードを入れると、各ルートで **Try it out** が使えます。
+`https://<フロントエンド>/api-docs/`（または **管理コンソール → システム → API ドキュメント**）を開きます。ページは Worker から `/open_api/openapi.json` を読み込みます。フロントエンドと同じ Worker（`VITE_API_BASE`、またはランタイム設定の `API_BASE`）を使うため、ドメインが異なっていてもそのまま動作します。別の Worker を読み込むには、上部の入力欄に URL を入れるか、`/api-docs/?api=https://<worker>` を開いてください。**Authorize** で `AdminAuth` に管理者パスワードを入れると、各ルートで **Try it out** が使えます。
 
 ## OpenAPI ドキュメントのダウンロード
 

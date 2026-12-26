@@ -42,6 +42,7 @@
 
 ### Correções de erros
 
+- fix: |API| A página do Swagger UI em `/api-docs/` agora usa a URL do worker do frontend (`VITE_API_BASE` ou `API_BASE` em runtime) em vez do domínio do frontend, e carrega sem `?api=` quando estão em domínios diferentes.
 - fix: |Endereço| Criar um endereço com login agora aplica o limite de endereços da função; antes era usado o limite global.
 - fix: |API| Retornar HTTP 400 quando o corpo da requisição contiver JSON inválido.
 - fix: |i18n| Exibir o chinês simplificado em primeiro lugar e o inglês em segundo nos menus de idiomas sem alterar a detecção do idioma do navegador.

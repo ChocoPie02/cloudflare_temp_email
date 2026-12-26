@@ -42,6 +42,7 @@
 
 ### Fehlerbehebungen
 
+- fix: |API| Die Swagger-UI-Seite unter `/api-docs/` nutzt jetzt die Worker-URL des Frontends (`VITE_API_BASE` oder Laufzeit-`API_BASE`) statt der Frontend-Domain und lädt auch ohne `?api=`, wenn Frontend und Worker auf verschiedenen Domains liegen.
 - fix: |Adresse| Beim Erstellen einer Adresse als angemeldeter Benutzer gilt jetzt das Adresslimit der Rolle statt des globalen Limits.
 - fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben.
 - fix: |i18n| Vereinfachtes Chinesisch steht in den Sprachmenüs an erster Stelle, Englisch an zweiter. Die Erkennung der Browsersprache bleibt unverändert.

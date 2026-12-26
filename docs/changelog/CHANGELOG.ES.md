@@ -42,6 +42,7 @@
 
 ### Correcciones de errores
 
+- fix: |API| La página de Swagger UI en `/api-docs/` usa ahora la URL del worker del frontend (`VITE_API_BASE` o `API_BASE` en tiempo de ejecución) en lugar del dominio del frontend, y carga sin `?api=` cuando están en dominios distintos.
 - fix: |Dirección| Al crear una dirección con sesión iniciada ahora se aplica el límite de direcciones del rol; antes se usaba el límite global.
 - fix: |API| Devolver HTTP 400 si el cuerpo de la solicitud contiene JSON no válido.
 - fix: |i18n| Mostrar primero el chino simplificado y después el inglés en los menús de idiomas sin cambiar la detección del idioma del navegador.

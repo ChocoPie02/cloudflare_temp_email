@@ -35,47 +35,70 @@
   <script src="./swagger-ui-bundle.js"></script>
   <script src="./swagger-ui-standalone-preset.js"></script>
   <script>
-    // The worker URL comes from ?api=, else the frontend's runtime/build config, else this origin.
+    // The worker URL comes from ?api=, else the app's runtime config (#app-config in
+    // the site's index.html), else the build's VITE_API_BASE (./config.json), else this origin.
     (function () {
+      var trim = function (value) { return typeof value === 'string' ? value.trim().replace(/\/+$/, '') : ''; };
       var params = new URLSearchParams(location.search);
-      var api = (params.get('api') || '').replace(/\/$/, '');
+      var api = trim(params.get('api'));
       var input = document.getElementById('api-input');
       input.value = api;
       document.getElementById('api-form').addEventListener('submit', function (event) {
         event.preventDefault();
         var next = new URL(location.href);
-        if (input.value) next.searchParams.set('api', input.value.replace(/\/$/, ''));
+        if (input.value) next.searchParams.set('api', trim(input.value));
         else next.searchParams.delete('api');
         location.href = next.toString();
       });
-      var base = api || location.origin;
-      fetch(base + '/open_api/openapi.json')
-        .then(function (res) {
-          if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
-          return res.json();
-        })
-        .then(function (spec) {
-          // send "Try it out" requests to the same worker the spec came from
-          spec.servers = [{ url: base }];
-          window.ui = SwaggerUIBundle({
-            spec: spec,
-            dom_id: '#swagger-ui',
-            deepLinking: true,
-            persistAuthorization: true,
-            docExpansion: 'none',
-            filter: true,
-            tryItOutEnabled: false,
-            presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
-            layout: 'StandaloneLayout',
-          });
-        })
-        .catch(function (error) {
-          var box = document.createElement('div');
-          box.className = 'docs-error';
-          box.textContent = 'Could not load ' + base + '/open_api/openapi.json (' + error.message + '). '
-            + 'Enter the worker URL above, e.g. https://temp-email-api.example.com';
-          document.getElementById('swagger-ui').appendChild(box);
+
+      var readJson = function (url) {
+        return fetch(url).then(function (res) { return res.ok ? res.json() : {}; }).catch(function () { return {}; });
+      };
+      var readRuntimeConfig = function () {
+        return fetch(new URL('../', location.href)).then(function (res) { return res.ok ? res.text() : ''; })
+          .then(function (html) {
+            var node = new DOMParser().parseFromString(html, 'text/html').getElementById('app-config');
+            var config = node && node.textContent.trim() ? JSON.parse(node.textContent) : {};
+            return config && typeof config === 'object' ? config : {};
+          })
+          .catch(function () { return {}; });
+      };
+      var resolveBase = api ? Promise.resolve(api) : Promise.all([readRuntimeConfig(), readJson('./config.json')])
+        .then(function (configs) {
+          var runtime = configs[0].API_BASE, build = configs[1].API_BASE;
+          return (typeof runtime === 'string' ? trim(runtime) : trim(build)) || location.origin;
         });
+
+      resolveBase.then(function (base) {
+        if (!api) input.placeholder = 'Worker URL (empty = ' + base + ')';
+        fetch(base + '/open_api/openapi.json')
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+            return res.json();
+          })
+          .then(function (spec) {
+            // send "Try it out" requests to the same worker the spec came from
+            spec.servers = [{ url: base }];
+            window.ui = SwaggerUIBundle({
+              spec: spec,
+              dom_id: '#swagger-ui',
+              deepLinking: true,
+              persistAuthorization: true,
+              docExpansion: 'none',
+              filter: true,
+              tryItOutEnabled: false,
+              presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+              layout: 'StandaloneLayout',
+            });
+          })
+          .catch(function (error) {
+            var box = document.createElement('div');
+            box.className = 'docs-error';
+            box.textContent = 'Could not load ' + base + '/open_api/openapi.json (' + error.message + '). '
+              + 'Enter the worker URL above, e.g. https://temp-email-api.example.com';
+            document.getElementById('swagger-ui').appendChild(box);
+          });
+      });
     })();
   </script>
 </body>

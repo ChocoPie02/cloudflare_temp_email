@@ -15,7 +15,7 @@ Envía la contraseña de administrador en la cabecera `x-admin-auth` en cada pet
 
 ## Swagger UI
 
-Abre `https://<tu-frontend>/api-docs/` (o **Consola de administración → Sistema → Documentación de la API**). La página carga `/open_api/openapi.json` desde el worker. Si frontend y worker están en dominios distintos, escribe la URL del worker arriba o abre `/api-docs/?api=https://<tu-worker>`. Pulsa **Authorize**, introduce la contraseña en `AdminAuth` y usa **Try it out**.
+Abre `https://<tu-frontend>/api-docs/` (o **Consola de administración → Sistema → Documentación de la API**). La página carga `/open_api/openapi.json` desde el worker. Usa el mismo worker que el frontend (`VITE_API_BASE` o `API_BASE` en la configuración en tiempo de ejecución), así que también funciona si frontend y worker están en dominios distintos. Para cargar otro worker, escribe su URL arriba o abre `/api-docs/?api=https://<tu-worker>`. Pulsa **Authorize**, introduce la contraseña en `AdminAuth` y usa **Try it out**.
 
 ## Descargar el documento OpenAPI
 

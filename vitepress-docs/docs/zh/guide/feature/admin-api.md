@@ -15,7 +15,7 @@
 
 ## Swagger UI
 
-打开 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系统 → API 文档**）。页面会从 Worker 加载 `/open_api/openapi.json`。若前端与 Worker 不在同一域名，在顶部输入框填写 Worker 地址，或打开 `/api-docs/?api=https://<你的 worker>`。点击 **Authorize**，为 `AdminAuth` 填入管理员密码，即可对任意接口使用 **Try it out**。
+打开 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系统 → API 文档**）。页面会从 Worker 加载 `/open_api/openapi.json`。它使用与前端相同的 Worker（`VITE_API_BASE`，或运行时配置中的 `API_BASE`），因此前端与 Worker 不在同一域名时也能直接使用。若要加载其他 Worker，在顶部输入框填写其地址，或打开 `/api-docs/?api=https://<你的 worker>`。点击 **Authorize**，为 `AdminAuth` 填入管理员密码，即可对任意接口使用 **Try it out**。
 
 ## 下载 OpenAPI 文档
 

@@ -15,7 +15,7 @@ Sende das Admin-Passwort bei jeder `/admin/*`-Anfrage im Header `x-admin-auth`. 
 
 ## Swagger UI
 
-Öffne `https://<dein-frontend>/api-docs/` (oder **Admin-Konsole → System → API-Dokumentation**). Die Seite lädt `/open_api/openapi.json` vom Worker. Liegen Frontend und Worker auf verschiedenen Domains, trage oben die Worker-URL ein oder öffne `/api-docs/?api=https://<dein-worker>`. Klicke auf **Authorize**, gib bei `AdminAuth` das Admin-Passwort ein und nutze **Try it out**.
+Öffne `https://<dein-frontend>/api-docs/` (oder **Admin-Konsole → System → API-Dokumentation**). Die Seite lädt `/open_api/openapi.json` vom Worker. Sie nutzt denselben Worker wie das Frontend (`VITE_API_BASE` oder `API_BASE` in der Laufzeitkonfiguration) und funktioniert daher auch, wenn Frontend und Worker auf verschiedenen Domains liegen. Für einen anderen Worker trage oben dessen URL ein oder öffne `/api-docs/?api=https://<dein-worker>`. Klicke auf **Authorize**, gib bei `AdminAuth` das Admin-Passwort ein und nutze **Try it out**.
 
 ## OpenAPI-Dokument herunterladen
 

@@ -42,6 +42,7 @@
 
 ### Corrections des bugs
 
+- fix: |API| La page Swagger UI `/api-docs/` utilise désormais l’URL du worker du frontend (`VITE_API_BASE` ou `API_BASE` à l’exécution) au lieu du domaine du frontend, et se charge sans `?api=` quand ils sont sur des domaines différents.
 - fix: |Adresse| La création d’une adresse en étant connecté applique désormais la limite d’adresses du rôle au lieu de la limite globale.
 - fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé.
 - fix: |i18n| Afficher le chinois simplifié en premier et l’anglais en deuxième dans les menus de langue sans modifier la détection de la langue du navigateur.
