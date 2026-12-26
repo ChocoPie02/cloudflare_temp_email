@@ -25,6 +25,9 @@ concurrency:
 jobs:
   deploy-frontend:
     runs-on: ubuntu-latest
+    env:
+      FRONTEND_NAME: ${{ secrets.FRONTEND_NAME }}
+      FRONTEND_WORKER_NAME: ${{ secrets.FRONTEND_WORKER_NAME }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -40,8 +43,8 @@ jobs:
           version: 10
           run_install: false
 
-      - name: Deploy Frontend for ${{ github.ref_name }}
-        if: ${{ env.FRONTEND_NAME != '' }}
+      - name: Deploy Frontend to Pages for ${{ github.ref_name }}
+        if: ${{ env.FRONTEND_WORKER_NAME == '' && env.FRONTEND_NAME != '' }}
         run: |
           cd frontend/
           echo "${{ secrets.FRONTEND_ENV }}" > .env.prod
@@ -58,7 +61,22 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          FRONTEND_NAME: ${{ secrets.FRONTEND_NAME }}
+
+      # Deploy the built frontend as a Worker that only serves static assets.
+      # Custom domains and routes attached to that Worker are left unchanged.
+      - name: Deploy Frontend to Worker ${{ env.FRONTEND_WORKER_NAME }} for ${{ github.ref_name }}
+        if: ${{ env.FRONTEND_WORKER_NAME != '' }}
+        run: |
+          cd frontend/
+          echo "${{ secrets.FRONTEND_ENV }}" > .env.prod
+          pnpm install --no-frozen-lockfile
+          pnpm run build
+          node scripts/write-assets-worker-config.mjs "$FRONTEND_WORKER_NAME" wrangler.assets-worker.json
+          pnpm exec wrangler deploy --config wrangler.assets-worker.json
+          echo "Deployed for tag ${{ github.ref_name }}"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   deploy-telegram-frontend:
     runs-on: ubuntu-latest

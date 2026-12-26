@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |Actions| `Deploy Frontend` puede desplegar el frontend en un Worker de recursos estáticos existente con el nuevo secret `FRONTEND_WORKER_NAME`, en lugar de Cloudflare Pages.
 - feat: |Actions| Despliega el Worker y el frontend automáticamente con cada push a `main` (se omiten los pushes que solo cambian documentación, tests o Markdown).
 - feat: |Webhook| Añade un webhook de cuenta por usuario que se dispara para todas las direcciones vinculadas a la cuenta, configurable en el Centro de usuario y mediante `/user_api/webhook/*`.
 - feat: |Webhook| Acepta un `webhook` opcional al crear una dirección (`/admin/new_address`, `/api/new_address`) o un usuario (`/admin/users`), y añade rutas de administración para leer, guardar y eliminar el webhook de cualquier dirección o usuario.

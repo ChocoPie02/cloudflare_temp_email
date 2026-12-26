@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |Actions| `Deploy Frontend` 支持通过新的 `FRONTEND_WORKER_NAME` secret 将前端部署到现有的静态资源 Worker，而不是 Cloudflare Pages。
 - feat: |Actions| 每次推送到 `main` 时自动部署 Worker 和前端（只修改文档、测试或 Markdown 的推送不触发）。
 - feat: |Webhook| 新增按用户的账户 Webhook，绑定到该账户的所有邮箱收信时都会触发，可在用户中心或通过 `/user_api/webhook/*` 配置。
 - feat: |Webhook| 创建邮箱（`/admin/new_address`、`/api/new_address`）或用户（`/admin/users`）时可直接传入 `webhook`，并新增管理员接口读取、保存、删除任意邮箱或用户的 Webhook。
