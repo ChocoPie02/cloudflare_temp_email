@@ -12,6 +12,7 @@ import { getErrorMessage, hashPassword, utcToLocalDate } from '../../utils'
 import { renderAddressExpiryCell, useNowMs } from '../../utils/address-expiry-cell'
 import { MenuFilled } from '@vicons/material'
 import AddressCredentialModal from '../../components/AddressCredentialModal.vue'
+import EntityWebhookModal from '../../components/EntityWebhookModal.vue'
 
 interface AddressRow {
     id: number
@@ -42,6 +43,10 @@ const {
     useUTCDate
 } = useGlobalState()
 const message = useMessage()
+
+// per-address webhook editor (admin API)
+const showWebhook = ref(false)
+const webhookTarget = ref<{ id: number | null, name: string }>({ id: null, name: '' })
 
 const { t } = useScopedI18n('views.admin.Account')
 const nowMs = useNowMs()
@@ -491,6 +496,19 @@ const columns = computed<DataTableColumns<AddressRow>>(() => [
                                         {
                                             text: true,
                                             onClick: () => {
+                                                webhookTarget.value = { id: row.id, name: row.name };
+                                                showWebhook.value = true;
+                                            }
+                                        },
+                                        { default: () => t('webhook') }
+                                    ),
+                                    show: !!openSettings.value?.enableWebhook
+                                },
+                                {
+                                    label: () => h(NButton,
+                                        {
+                                            text: true,
+                                            onClick: () => {
                                                 curDeleteAddressId.value = row.id;
                                                 showDeleteAccount.value = true;
                                             }
@@ -605,6 +623,8 @@ onMounted(async () => {
             <n-data-table v-model:checked-row-keys="checkedRowKeys" :columns="columns" :data="data" :bordered="false"
                 :row-key="(row: AddressRow) => row.id" remote @update:sorter="handleSorterChange" embedded />
         </div>
+
+        <EntityWebhookModal v-model:show="showWebhook" kind="address" :id="webhookTarget.id" :name="webhookTarget.name" />
 
         <!-- Multi-action progress modal -->
         <n-modal v-model:show="showMultiActionModal" preset="dialog" :title="multiActionTitle" negative-text="OK">

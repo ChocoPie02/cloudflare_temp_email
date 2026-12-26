@@ -1,4 +1,18 @@
 export const MESSAGE_REGISTRY = {
+  "components.EntityWebhookModal": {
+    "addressTitle": { "en": "Webhook · {name}", "zh": "Webhook · {name}" },
+    "userTitle": { "en": "Account webhook · {name}", "zh": "账户 Webhook · {name}" },
+    "addressHint": { "en": "Called for every email received by this address.", "zh": "此邮箱每收到一封邮件都会调用。" },
+    "userHint": { "en": "Called for every email received by any address linked to this user.", "zh": "绑定到此用户的任意邮箱收到邮件时都会调用。" },
+    "notConfigured": { "en": "No webhook is saved yet; the defaults are shown.", "zh": "尚未保存 Webhook，当前显示默认值。" },
+    "delete": { "en": "Remove webhook", "zh": "删除 Webhook" },
+    "deleteConfirm": { "en": "Remove this webhook?", "zh": "确定删除此 Webhook？" },
+    "deleteSuccess": { "en": "Webhook removed", "zh": "Webhook 已删除" },
+  },
+  "views.user.AccountWebhook": {
+    "title": { "en": "Account webhook", "zh": "账户 Webhook" },
+    "description": { "en": "One webhook for your whole account. It is called for every email received by any address linked to this account, in addition to any webhook set on the address itself.", "zh": "整个账户共用一个 Webhook：绑定到此账户的任意邮箱收到邮件时都会调用，与邮箱自身的 Webhook 互不影响。" },
+  },
   "components.FilterEditor": {
     "hint": { "zh": "未设置条件时全部通过", "en": "No conditions: match everything" },
     "visual": { "zh": "可视化", "en": "Visual" },
@@ -679,6 +693,12 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.Admin": {
+    "adminConsole": { "en": "Admin console", "zh": "管理控制台" },
+    "sections": { "en": "Sections", "zh": "导航" },
+    "groupSetup": { "en": "Overview", "zh": "概览" },
+    "groupManage": { "en": "Manage", "zh": "管理" },
+    "groupSystem": { "en": "System", "zh": "系统" },
+    "apiDocs": { "en": "API docs", "zh": "API 文档" },
     "about": {
       "en": "About",
       "zh": "关于"
@@ -1015,6 +1035,11 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.User": {
+    "userCenter": { "en": "User center", "zh": "用户中心" },
+    "sections": { "en": "Sections", "zh": "导航" },
+    "groupMail": { "en": "Mail", "zh": "邮件" },
+    "groupAccount": { "en": "Account", "zh": "账户" },
+    "webhook": { "en": "Webhook", "zh": "Webhook" },
     "address_management": {
       "en": "Mailbox Management",
       "zh": "邮箱管理"
@@ -1806,6 +1831,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.Account": {
+    "webhook": { "en": "Webhook", "zh": "Webhook" },
     "expires_at": {
       "en": "Expires At",
       "zh": "过期时间"
@@ -2396,6 +2422,7 @@ export const MESSAGE_REGISTRY = {
     }
   },
   "views.admin.UserManagement": {
+    "webhook": { "en": "Account webhook", "zh": "账户 Webhook" },
     "actions": {
       "en": "Actions",
       "zh": "操作"

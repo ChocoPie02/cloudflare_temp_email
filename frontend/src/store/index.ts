@@ -142,8 +142,8 @@ export const useGlobalState = createGlobalState(() => {
     }
     colorMode.store.value = isDark.value ? 'light' : 'dark'
   }
-  const lightThemePreset = useLocalStorage<string>('lightThemePreset', 'emerald-light')
-  const darkThemePreset = useLocalStorage<string>('darkThemePreset', 'emerald-dark')
+  const lightThemePreset = useLocalStorage<string>('lightThemePreset', 'indigo-light')
+  const darkThemePreset = useLocalStorage<string>('darkThemePreset', 'indigo-dark')
   const loading = ref(false)
   const announcement = useLocalStorage('announcement', '')
   const useSimpleIndex = useLocalStorage('useSimpleIndex', false)

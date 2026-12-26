@@ -242,14 +242,14 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div>
+    <div class="app-header">
         <n-page-header>
             <template #title>
                 <h3>{{ openSettings.title || t('title') }}</h3>
             </template>
             <template #avatar>
                 <div @click="logoClick">
-                    <n-avatar class="header-logo" src="/logo.png" />
+                    <n-avatar class="header-logo" src="/logo.svg" :size="36" color="transparent" />
                 </div>
             </template>
             <template #extra>
@@ -327,8 +327,30 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--card) 86%, transparent);
+    backdrop-filter: saturate(180%) blur(10px);
+}
+
+.app-header :deep(.n-page-header) {
+    padding: 10px 20px;
+}
+
+.app-header :deep(.n-page-header__title h3) {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
 .header-logo {
-    margin-inline-start: 10px;
+    margin-inline-start: 0;
+    cursor: pointer;
+    border-radius: 10px;
 }
 
 :deep(.n-page-header) {

@@ -32,8 +32,8 @@ const selectLanguage = async (page: Page, selectTrigger: Locator, optionLabel: s
   await selectTrigger.click();
   const dropdown = page.locator('.header-locale-dropdown');
   const options = dropdown.locator('.n-dropdown-option');
-  await expect(options.nth(0)).toHaveText('简体中文');
-  await expect(options.nth(1)).toHaveText('English');
+  await expect(options.nth(0)).toHaveText('English');
+  await expect(options.nth(1)).toHaveText('简体中文');
   const option = dropdown.getByText(optionLabel, { exact: true });
   await expect(option).toBeInViewport({ ratio: 1 });
   await option.click();

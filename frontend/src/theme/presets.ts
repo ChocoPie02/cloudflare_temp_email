@@ -1,6 +1,6 @@
 /**
  * 5 Curated Light & Dark Theme Presets.
- * Default pair: Emerald (Plan C).
+ * Default pair: Indigo (modern dashboard).
  */
 
 export interface ThemePreset {
@@ -397,20 +397,20 @@ export function getLightThemePreset(lightPresetId?: string): ThemePreset {
   if (lightPresetId && Object.prototype.hasOwnProperty.call(LIGHT_THEME_PRESETS, lightPresetId)) {
     return LIGHT_THEME_PRESETS[lightPresetId]
   }
-  return LIGHT_THEME_PRESETS['emerald-light']
+  return LIGHT_THEME_PRESETS['indigo-light']
 }
 
 export function getDarkThemePreset(darkPresetId?: string): ThemePreset {
   if (darkPresetId && Object.prototype.hasOwnProperty.call(DARK_THEME_PRESETS, darkPresetId)) {
     return DARK_THEME_PRESETS[darkPresetId]
   }
-  return DARK_THEME_PRESETS['emerald-dark']
+  return DARK_THEME_PRESETS['indigo-dark']
 }
 
 export function resolveThemePalette(
   isDark: boolean,
-  lightPresetId = 'emerald-light',
-  darkPresetId = 'emerald-dark',
+  lightPresetId = 'indigo-light',
+  darkPresetId = 'indigo-dark',
 ): ResolvedThemePalette {
   const base = isDark
     ? getDarkThemePreset(darkPresetId)
