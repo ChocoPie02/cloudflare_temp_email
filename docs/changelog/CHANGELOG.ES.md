@@ -42,6 +42,7 @@
 
 ### Correcciones de errores
 
+- fix: |Dirección| Al crear una dirección con sesión iniciada ahora se aplica el límite de direcciones del rol; antes se usaba el límite global.
 - fix: |API| Devolver HTTP 400 si el cuerpo de la solicitud contiene JSON no válido.
 - fix: |i18n| Mostrar primero el chino simplificado y después el inglés en los menús de idiomas sin cambiar la detección del idioma del navegador.
 - fix: |Telegram| Al bloquear o desbloquear el bot, se confirma el cambio de estado sin enviar mensajes al usuario para evitar errores y reintentos del webhook.

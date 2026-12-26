@@ -42,6 +42,7 @@
 
 ### Bug Fixes
 
+- fix: |Address| Creating an address while logged in now applies the role address limit; the global limit was used instead.
 - fix: |API| Return HTTP 400 for malformed JSON request bodies.
 - fix: |i18n| List Simplified Chinese first and English second in language menus without changing browser language detection.
 - fix: |Telegram| Acknowledge bot status updates without replying when users block or unblock the bot, preventing failed webhook deliveries and retries.

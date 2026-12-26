@@ -42,6 +42,7 @@
 
 ### Corrections des bugs
 
+- fix: |Adresse| La création d’une adresse en étant connecté applique désormais la limite d’adresses du rôle au lieu de la limite globale.
 - fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé.
 - fix: |i18n| Afficher le chinois simplifié en premier et l’anglais en deuxième dans les menus de langue sans modifier la détection de la langue du navigateur.
 - fix: |Telegram| Lors du blocage ou du déblocage du bot, le changement de statut est confirmé sans envoyer de message à l’utilisateur afin d’éviter les erreurs et les nouvelles tentatives de livraison du webhook.
