@@ -19,6 +19,10 @@
 
 ### Neue Funktionen
 
+- feat: |Webhook| Neuer Konto-Webhook pro Benutzer, der für alle mit dem Konto verknüpften Adressen auslöst; einstellbar im Benutzerbereich und über `/user_api/webhook/*`.
+- feat: |Webhook| Beim Anlegen einer Adresse (`/admin/new_address`, `/api/new_address`) oder eines Benutzers (`/admin/users`) kann optional `webhook` übergeben werden; neue Admin-Routen lesen, speichern und entfernen den Webhook beliebiger Adressen oder Benutzer.
+- feat: |API| OpenAPI-3.1-Dokument unter `/open_api/openapi.json` und Swagger-UI-Seite unter `/api-docs/`, dazu eine Admin-API-Anleitung mit Beispielen.
+- feat: |UI| Admin- und Benutzerseiten als Dashboard mit Seitenleiste, neuem Logo und Indigo als Standarddesign neu gestaltet; Standardsprache ist jetzt Englisch.
 - feat: |UI| Fügt in den Darstellungseinstellungen die drei Themenmodi Automatisch, Hell und Dunkel sowie 5 integrierte helle und dunkle Farbschemata hinzu.
 - feat: |E-Mail| Für jeden Resend-Ersatzeintrag lassen sich Absenderdomains festlegen.
 - feat: |E-Mail| Das Startguthaben lässt sich auf verknüpfte Postfächer beschränken. Der Prüfstatus ist sichtbar. Beim Löschen bleibt der Antrag erhalten und der Versand wird deaktiviert.

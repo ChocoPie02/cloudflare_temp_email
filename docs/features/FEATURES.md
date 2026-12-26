@@ -46,7 +46,8 @@
 
 - [x] Complete `Telegram Bot` support, `Telegram` push notifications, and Telegram Bot mini app
 - [x] Add `SMTP proxy server` supporting `SMTP` for sending emails and `IMAP` for viewing emails
-- [x] Webhook support and message push integration
+- [x] Webhook support and message push integration, with per-address and per-user account webhooks
+- [x] OpenAPI 3.1 document and Swagger UI for the admin API
 - [x] Support `CF Turnstile` CAPTCHA verification
 - [x] Rate limiting configuration to prevent abuse
 - [x] **Agent-friendly**: bundled [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) skill lets AI agents consume a mailbox directly, see [docs](https://temp-mail-docs.awsl.uk/en/guide/feature/agent-email)

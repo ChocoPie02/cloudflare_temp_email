@@ -37,7 +37,7 @@ Settori di campi `app-config` override ENV costruire valori. Campi omessi, o una
 | ENV Variabile | Campo `app-config` | Obbligatorio | Tipologia | Predefinito | Designazione |
 | --- | --- | --- | --- | --- | --- |
 | `VITE_API_BASE` | `API_BASE` | Dipende dalla distribuzione | Testo | Vuoto | Backend API root URL a partire da `https://` e senza `/`; un valore vuoto utilizza lo stesso-origine API |
-| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | No. | Testo | `zh` | Lingua predefinita: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` |
+| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | No. | Testo | `en` | Lingua predefinita: `zh`, `zh-Hant`, `en`, `es`, `pt-BR`, `ja`, `de`, `ar`, `fr`, `ru`, `it` |
 | `VITE_CF_WEB_ANALY_TOKEN` | `CF_WEB_ANALY_TOKEN` | No. | Testo | Vuoto | Token di analisi Web Cloudflare |
 | `VITE_IS_TELEGRAM` | `IS_TELEGRAM` | No. | Boolean | `false` | Se abilitare Telegram Mini App) visto il regolamento (CEE) n. [Telegram Configurazione](/it/guide/feature/telegram) |
 | `VITE_GOOGLE_AD_CLIENT` | `GOOGLE_AD_CLIENT` | No. | Testo | Vuoto | Google AdSense ID cliente; vedere [Configurazione degli annunci di Google](/it/guide/feature/google-ads) |

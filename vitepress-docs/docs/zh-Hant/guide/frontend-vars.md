@@ -37,7 +37,7 @@ VITE_DEFAULT_LANG=en
 | ENV 變數 | `app-config` 欄位 | 是否必須 | 型別 | 預設值 | 說明 |
 | --- | --- | --- | --- | --- | --- |
 | `VITE_API_BASE` | `API_BASE` | 視部署方式 | 文字 | 空 | 以 `https://` 開頭的後端 API 根地址，不要帶結尾 `/`；空值表示使用同域 API |
-| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | 否 | 文字 | `zh` | 預設語言，支援 `zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it` |
+| `VITE_DEFAULT_LANG` | `DEFAULT_LANG` | 否 | 文字 | `en` | 預設語言，支援 `zh`、`zh-Hant`、`en`、`es`、`pt-BR`、`ja`、`de`、`ar`、`fr`、`ru`、`it` |
 | `VITE_CF_WEB_ANALY_TOKEN` | `CF_WEB_ANALY_TOKEN` | 否 | 文字 | 空 | Cloudflare Web Analytics Token |
 | `VITE_IS_TELEGRAM` | `IS_TELEGRAM` | 否 | 布林值 | `false` | 是否啟用 Telegram Mini App，詳見 [Telegram 配置](/zh-Hant/guide/feature/telegram) |
 | `VITE_GOOGLE_AD_CLIENT` | `GOOGLE_AD_CLIENT` | 否 | 文字 | 空 | Google AdSense Client ID，詳見 [Google Ads 配置](/zh-Hant/guide/feature/google-ads) |

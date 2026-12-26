@@ -215,6 +215,7 @@ function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
             base,
             collapsed: false,
             items: [
+                { text: "管理者 API（OpenAPI / Swagger）", link: 'admin-api' },
                 { text: "アドレス作成 API", link: 'new-address-api' },
                 { text: "メール取得 API", link: 'mail-api' },
                 { text: "AI エージェントからの利用", link: 'agent-email' },

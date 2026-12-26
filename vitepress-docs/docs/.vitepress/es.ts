@@ -215,6 +215,7 @@ function sidebarFeatures(base: string): DefaultTheme.SidebarItem[] {
             base,
             collapsed: false,
             items: [
+                { text: "API de administración (OpenAPI / Swagger)", link: 'admin-api' },
                 { text: "API para crear direcciones", link: 'new-address-api' },
                 { text: "API de lectura de correo", link: 'mail-api' },
                 { text: "Uso del buzón con agentes de IA", link: 'agent-email' },

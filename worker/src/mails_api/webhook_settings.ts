@@ -1,23 +1,21 @@
 import { Context } from "hono";
-import { CONSTANTS } from "../constants";
-import { AdminWebhookSettings, WebhookSettings, RawMailRow } from "../models";
+import { WebhookSettings, RawMailRow } from "../models";
 import { sendWebhook, compileWebhookFilter } from "../common";
 import { commonParseMail } from "../utils/mail_parser";
 import { resolveRawEmail } from "../gzip";
 import { getWebhookAttachments } from '../utils/webhook';
-import { validateOutboundUrl } from '../utils/ssrf';
+import {
+    getAddressWebhook, isAddressAllowedForWebhook, saveAddressWebhook, validateWebhookSettings
+} from '../utils/webhook_store';
 import i18n from "../i18n";
 
 async function getWebhookSettings(c: Context<HonoCustomType>): Promise<Response> {
     const msgs = i18n.getMessagesbyContext(c);
     const { address } = c.get("jwtPayload")
-    const adminSettings = await c.env.KV.get<AdminWebhookSettings>(CONSTANTS.WEBHOOK_KV_SETTINGS_KEY, "json");
-    if (adminSettings?.enableAllowList && !adminSettings?.allowList.includes(address)) {
+    if (!await isAddressAllowedForWebhook(c, address)) {
         return c.text(msgs.WebhookNotAllowedForUserMsg, 403);
     }
-    const settings = await c.env.KV.get<WebhookSettings>(
-        `${CONSTANTS.WEBHOOK_KV_USER_SETTINGS_KEY}:${address}`, "json"
-    ) || new WebhookSettings();
+    const settings = await getAddressWebhook(c, address) || new WebhookSettings();
     return c.json(settings);
 }
 
@@ -25,28 +23,13 @@ async function getWebhookSettings(c: Context<HonoCustomType>): Promise<Response>
 async function saveWebhookSettings(c: Context<HonoCustomType>): Promise<Response> {
     const msgs = i18n.getMessagesbyContext(c);
     const settings = await c.req.json<WebhookSettings>();
-    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
-        return c.text(msgs.InvalidRequestBodyMsg, 400);
-    }
+    const validationError = validateWebhookSettings(c, settings);
+    if (validationError) return c.text(validationError, 400);
     const { address } = c.get("jwtPayload")
-    const adminSettings = await c.env.KV.get<AdminWebhookSettings>(CONSTANTS.WEBHOOK_KV_SETTINGS_KEY, "json");
-    if (adminSettings?.enableAllowList && !adminSettings?.allowList.includes(address)) {
+    if (!await isAddressAllowedForWebhook(c, address)) {
         return c.text(msgs.WebhookNotAllowedForUserMsg, 403);
     }
-    // Only validate on enable, so a legacy blocked URL can still be
-    // saved while disabled (turned off); test/delivery always validate.
-    if (settings.enabled) {
-        const urlError = validateOutboundUrl(settings.url);
-        if (urlError) return c.text(urlError, 400);
-    }
-    try {
-        compileWebhookFilter(settings.filter);
-    } catch (error) {
-        return c.text(`${msgs.InvalidWebhookFilterMsg}: ${(error as Error).message}`, 400);
-    }
-    await c.env.KV.put(
-        `${CONSTANTS.WEBHOOK_KV_USER_SETTINGS_KEY}:${address}`,
-        JSON.stringify(settings));
+    await saveAddressWebhook(c, address, settings);
     return c.json({ success: true })
 }
 
@@ -83,6 +66,37 @@ async function checkWebhookFilter(c: Context<HonoCustomType>): Promise<Response>
     }
 }
 
+/**
+ * Send settings to the webhook URL using a stored mail, or placeholder
+ * values when there is no mail yet. Shared by the address and account APIs.
+ */
+export async function sendTestWebhook(
+    c: Context<HonoCustomType>,
+    settings: WebhookSettings,
+    mailRow: RawMailRow | null,
+    fallbackTo: string,
+): Promise<{ success: boolean, message?: string }> {
+    const mailId = mailRow?.id;
+    const raw = mailRow ? await resolveRawEmail(c.env.DB, mailRow) : "";
+    const parsedEmailContext: ParsedEmailContext = { rawEmail: raw };
+    const parsedEmail = await commonParseMail(parsedEmailContext);
+    return await sendWebhook(settings, {
+        attachments: await getWebhookAttachments(c.env, mailRow, parsedEmail?.attachments),
+        id: mailId ? String(mailId) : "0",
+        url: c.env.FRONTEND_URL ? `${c.env.FRONTEND_URL}?mail_id=${mailId}` : "",
+        from: parsedEmail?.sender || "test@test.com",
+        to: mailRow?.address || fallbackTo,
+        subject: parsedEmail?.subject || "test subject",
+        raw: raw || "test raw email",
+        parsedText: parsedEmail?.text || "test parsed text",
+        parsedHtml: parsedEmail?.html || "test parsed html",
+        aiExtract: null,
+        aiExtractType: "",
+        aiExtractResult: "",
+        aiExtractResultText: ""
+    });
+}
+
 async function testWebhookSettings(c: Context<HonoCustomType>): Promise<Response> {
     const msgs = i18n.getMessagesbyContext(c);
     const settings = await c.req.json<WebhookSettings & { mail_id?: number }>();
@@ -99,28 +113,10 @@ async function testWebhookSettings(c: Context<HonoCustomType>): Promise<Response
     ).bind(requestedMailId, address).first<RawMailRow>() : await c.env.DB.prepare(
         `SELECT * FROM raw_mails WHERE address = ? ORDER BY RANDOM() LIMIT 1`
     ).bind(address).first<RawMailRow>();
-    const mailId = mailRow?.id;
     if (requestedMailId !== undefined && !mailRow) {
         return c.text(msgs.MailNotFoundMsg, 404);
     }
-    const raw = mailRow ? await resolveRawEmail(c.env.DB, mailRow) : "";
-    const parsedEmailContext: ParsedEmailContext = { rawEmail: raw };
-    const parsedEmail = await commonParseMail(parsedEmailContext);
-    const res = await sendWebhook(settings, {
-        attachments: await getWebhookAttachments(c.env, mailRow, parsedEmail?.attachments),
-        id: mailId || "0",
-        url: c.env.FRONTEND_URL ? `${c.env.FRONTEND_URL}?mail_id=${mailId}` : "",
-        from: parsedEmail?.sender || "test@test.com",
-        to: address,
-        subject: parsedEmail?.subject || "test subject",
-        raw: raw || "test raw email",
-        parsedText: parsedEmail?.text || "test parsed text",
-        parsedHtml: parsedEmail?.html || "test parsed html",
-        aiExtract: null,
-        aiExtractType: "",
-        aiExtractResult: "",
-        aiExtractResultText: ""
-    });
+    const res = await sendTestWebhook(c, settings, mailRow, address);
     if (!res.success) {
         return c.text(res.message || "send webhook error", 400);
     }

@@ -61,6 +61,7 @@ export const zhHant = localizedDocs('zh-Hant', {
     "Configure SMTP/IMAP Mail Client": "設定 SMTP/IMAP 郵件用戶端",
     "OAuth2 Third-party Login": "OAuth2 第三方登入",
     "API Endpoints": "API 端點",
+    "Admin API (OpenAPI / Swagger)": "管理員 API（OpenAPI / Swagger）",
     "New Address API": "建立地址 API",
     "View Email API": "讀取郵件 API",
     "AI Agent Mailbox Usage": "AI 代理使用信箱",

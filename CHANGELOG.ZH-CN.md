@@ -19,6 +19,10 @@
 
 ### 新功能
 
+- feat: |Webhook| 新增按用户的账户 Webhook，绑定到该账户的所有邮箱收信时都会触发，可在用户中心或通过 `/user_api/webhook/*` 配置。
+- feat: |Webhook| 创建邮箱（`/admin/new_address`、`/api/new_address`）或用户（`/admin/users`）时可直接传入 `webhook`，并新增管理员接口读取、保存、删除任意邮箱或用户的 Webhook。
+- feat: |API| 在 `/open_api/openapi.json` 提供 OpenAPI 3.1 文档，在 `/api-docs/` 提供 Swagger UI 页面，并新增管理员 API 指南与示例。
+- feat: |界面| 管理后台与用户中心改为侧边栏仪表盘布局，更换新 Logo，默认使用 Indigo 主题；默认语言改为英文。
 - feat: |界面| 外观设置新增自动/浅色/深色三种主题模式以及 5 套内置明暗配色预设。
 - feat: |邮件| 支持为每个备用 Resend 通道指定发件域名。
 - feat: |邮件| 新增发件额度绑定限制和申请审核状态。删除邮箱保留申请记录并停用发件。

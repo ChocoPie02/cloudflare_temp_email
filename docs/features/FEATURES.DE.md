@@ -46,7 +46,8 @@
 
 - [x] Telegram-Bot, Push-Benachrichtigungen und Telegram Mini App.
 - [x] Über den Proxy können Mailprogramme per SMTP senden und per IMAP lesen.
-- [x] Benachrichtigungen und Dienstanbindungen per Webhook.
+- [x] Benachrichtigungen und Dienstanbindungen per Webhook, pro Adresse und pro Benutzerkonto.
+- [x] OpenAPI-3.1-Dokument und Swagger UI für die Admin-API.
 - [x] Verifizierung mit Cloudflare Turnstile.
 - [x] Anfragelimits zum Schutz vor Missbrauch.
 - [x] Mit [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) können KI-Agenten E-Mails lesen und senden. Mehr dazu unter [Agent-Dokumentation](https://temp-mail-docs.awsl.uk/de/guide/feature/agent-email).

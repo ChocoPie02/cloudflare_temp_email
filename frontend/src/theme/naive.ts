@@ -2,6 +2,7 @@ import type { GlobalThemeOverrides } from 'naive-ui'
 import { resolveThemePalette, type ResolvedThemePalette } from './presets'
 
 const ARABIC_FONT = "'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif"
+const DASHBOARD_FONT = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
 
 /**
  * Builds Naive UI theme overrides directly from the active resolved palette
@@ -17,7 +18,7 @@ export function getNaiveThemeOverrides(
 
   return {
     common: {
-      ...(isRtl ? { fontFamily: ARABIC_FONT } : {}),
+      fontFamily: isRtl ? ARABIC_FONT : DASHBOARD_FONT,
       borderRadius: '8px',
       borderRadiusSmall: '6px',
       primaryColor: p.primary,
@@ -121,6 +122,30 @@ export function getNaiveThemeOverrides(
     },
     Tabs: {
       tabBorderRadius: '8px',
+    },
+    Layout: {
+      color: p.background,
+      siderColor: p.sidebar,
+      siderBorderColor: p.sidebarBorder,
+      headerColor: p.card,
+      headerBorderColor: p.border,
+    },
+    Menu: {
+      borderRadius: '8px',
+      itemHeight: '38px',
+      itemColorHover: p.accent,
+      itemColorActive: p.brandSoft,
+      itemColorActiveHover: p.brandSoft,
+      itemColorActiveCollapsed: p.brandSoft,
+      itemTextColor: p.text2,
+      itemIconColor: p.mutedForeground,
+      itemTextColorActive: p.primary,
+      itemIconColorActive: p.primary,
+      itemTextColorActiveHover: p.primary,
+      itemIconColorActiveHover: p.primary,
+      itemTextColorChildActive: p.primary,
+      itemIconColorChildActive: p.primary,
+      groupTextColor: p.mutedForeground,
     },
   }
 }

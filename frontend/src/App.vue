@@ -4,6 +4,7 @@ import {
 } from 'naive-ui'
 import { computed, onMounted, watchEffect } from 'vue'
 import { useHead } from '@unhead/vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useGlobalState } from './store'
 import { useIsMobile } from './utils/composables'
@@ -44,7 +45,10 @@ const themeOverrides = computed(() => getNaiveThemeOverrides(
   activePalette.value,
 ))
 const isMobile = useIsMobile()
-const showSideMargin = computed(() => !isMobile.value && useSideMargin.value);
+const route = useRoute()
+// the admin and user dashboards have their own sidebar and use the full width
+const isDashboardRoute = computed(() => /\/(admin|user)\/?$/.test(route.path))
+const showSideMargin = computed(() => !isMobile.value && useSideMargin.value && !isDashboardRoute.value);
 const showAd = computed(() => !isMobile.value && adClient && adSlot);
 const gridMaxCols = computed(() => showAd.value ? 8 : 12);
 

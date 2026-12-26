@@ -46,7 +46,8 @@
 
 - [x] Bot de Telegram, notificaciones y miniaplicación de Telegram.
 - [x] El proxy permite enviar por SMTP y leer por IMAP desde un cliente de correo.
-- [x] Notificaciones e integración con otros servicios mediante webhooks.
+- [x] Notificaciones e integración con otros servicios mediante webhooks, por dirección y por cuenta de usuario.
+- [x] Documento OpenAPI 3.1 y Swagger UI para la API de administración.
 - [x] Verificación con Cloudflare Turnstile.
 - [x] Límites de frecuencia para evitar abusos.
 - [x] Un agente de IA puede leer y enviar correo con [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md). Consulta [la guía](https://temp-mail-docs.awsl.uk/es/guide/feature/agent-email).

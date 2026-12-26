@@ -14,9 +14,9 @@ import vi from "./vi";
 import zhHant from "./zh-Hant";
 
 export const locales = {
+    en: { label: "English", messages: en },
     zh: { label: "简体中文", messages: zh },
     "zh-Hant": { label: "繁體中文", messages: zhHant },
-    en: { label: "English", messages: en },
     es: { label: "Español", messages: es },
     "pt-BR": { label: "Português (Brasil)", messages: ptBR },
     ja: { label: "日本語", messages: ja },

@@ -19,6 +19,10 @@
 
 ### Funzionalità
 
+- feat: |Webhook| Aggiunto un webhook dell’account per utente, attivato per tutti gli indirizzi collegati all’account e configurabile nell’Area utente o tramite `/user_api/webhook/*`.
+- feat: |Webhook| Alla creazione di un indirizzo (`/admin/new_address`, `/api/new_address`) o di un utente (`/admin/users`) si può passare un `webhook` facoltativo; nuove rotte admin leggono, salvano e rimuovono il webhook di qualsiasi indirizzo o utente.
+- feat: |API| Pubblicato un documento OpenAPI 3.1 su `/open_api/openapi.json` e una pagina Swagger UI su `/api-docs/`, con una guida all’API di amministrazione ed esempi.
+- feat: |UI| Le pagine di amministrazione e utente diventano una dashboard con barra laterale, nuovo logo e tema Indigo predefinito; l’inglese è ora la lingua predefinita.
 - feat: |UI| Aggiunge le tre modalità tema (Automatico, Chiaro, Scuro) e 5 temi predefiniti chiari e scuri nelle impostazioni Aspetto.
 - feat: |Email| Consenti di limitare ogni canale Resend di riserva a specifici domini del mittente.
 - feat: |Email| Limita il saldo iniziale alle caselle collegate e mostra lo stato delle richieste. Eliminando la casella si conserva la richiesta e si disattiva l’invio.

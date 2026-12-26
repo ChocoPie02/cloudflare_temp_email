@@ -146,8 +146,8 @@ export const getLocaleLabel = (locale: SupportedLocale) => {
 }
 
 export const getLocaleOptions = () => {
-  const { zh, en, ...otherLocales } = localeRegistryMap
-  return [zh, en, ...Object.values(otherLocales)].map(({ locale, label }) => ({
+  const { en, zh, ...otherLocales } = localeRegistryMap
+  return [en, zh, ...Object.values(otherLocales)].map(({ locale, label }) => ({
     label,
     value: locale,
     key: locale,

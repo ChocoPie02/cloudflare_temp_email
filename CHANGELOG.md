@@ -19,6 +19,10 @@
 
 ### Features
 
+- feat: |Webhook| Add a per-user account webhook that fires for every address bound to the account, configurable in the User center and through `/user_api/webhook/*`.
+- feat: |Webhook| Accept an optional `webhook` when creating an address (`/admin/new_address`, `/api/new_address`) or a user (`/admin/users`), and add admin routes to read, save and remove the webhook of any address or user.
+- feat: |API| Publish an OpenAPI 3.1 document at `/open_api/openapi.json` and a Swagger UI page at `/api-docs/`, with an Admin API guide and examples.
+- feat: |UI| Redesign the Admin and User pages as a sidebar dashboard with a new logo and the Indigo theme as default; English is now the default language.
 - feat: |UI| Add Auto/Light/Dark theme modes with 5 built-in light and dark presets in Appearance settings.
 - feat: |Email| Allow each Resend fallback to be limited to specific sender domains.
 - feat: |Email| Allow sites to restrict default send credits to linked mailboxes and track request reviews. Deleting a mailbox retains its request and disables sending.

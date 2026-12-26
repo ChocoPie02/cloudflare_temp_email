@@ -1,0 +1,122 @@
+# API администратора (OpenAPI / Swagger)
+
+Всё, что делает консоль администратора, идёт через HTTP API воркера, поэтому это можно автоматизировать из скриптов, CI или других сервисов. Воркер публикует документ **OpenAPI 3.1**, а во фронтенде есть страница **Swagger UI** для просмотра и тестовых запросов.
+
+## Аутентификация
+
+Передавайте пароль администратора в заголовке `x-admin-auth` в каждом запросе `/admin/*`. Если у сайта есть общий пароль (`PASSWORDS`), передавайте также `x-custom-auth`. Ошибки возвращаются простым текстом со статусом 4xx/5xx; с `x-lang: en` — на английском.
+
+| Путь | Заголовок |
+| --- | --- |
+| `/admin/*` | `x-admin-auth: <пароль администратора>` |
+| `/api/*` | `Authorization: Bearer <JWT адреса>` |
+| `/user_api/*` | `x-user-token: <JWT пользователя>` |
+| (любой) | `x-custom-auth: <пароль сайта>`, если задан |
+
+## Swagger UI
+
+Откройте `https://<ваш-фронтенд>/api-docs/` (или **Консоль администратора → Система → Документация API**). Страница загружает `/open_api/openapi.json` с воркера. Если фронтенд и воркер на разных доменах, введите URL воркера в поле сверху или откройте `/api-docs/?api=https://<ваш-воркер>`. Нажмите **Authorize**, введите пароль для `AdminAuth` и используйте **Try it out**.
+
+## Скачать документ OpenAPI
+
+Документ публичный и не требует учётных данных. Импортируйте его в Postman, Insomnia или генератор клиентов. Копия лежит в `docs/openapi/openapi.json` (пересоздать: `node scripts/gen-openapi.mjs` в `worker/`).
+
+```bash
+curl -s "$API/open_api/openapi.json" -o openapi.json
+```
+
+## Примеры
+
+Сначала задайте две переменные оболочки:
+
+```bash
+export API=https://temp-email-api.example.com   # your worker URL
+export ADMIN=your-admin-password                 # one of ADMIN_PASSWORDS
+```
+
+### Создать адрес вместе с вебхуком одним вызовом
+
+```bash
+curl -s -X POST "$API/admin/new_address" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{
+    "name": "support",
+    "domain": "example.com",
+    "enablePrefix": false,
+    "webhook": {
+      "enabled": true,
+      "url": "https://hooks.example.com/mail",
+      "body": "{\"to\":\"${to}\",\"subject\":\"${subject}\",\"text\":\"${parsedText}\"}"
+    }
+  }'
+# => {"jwt":"...","address":"support@example.com","password":null,"address_id":12}
+```
+
+`webhook` необязателен и проверяется до создания адреса: при неверном URL вернётся 400, и ничего не создаётся. Нужны `ENABLE_WEBHOOK = true` и привязка `KV`. `/api/new_address` принимает то же поле.
+
+### Список, просмотр и удаление
+
+```bash
+curl -s "$API/admin/address?limit=20&offset=0&query=support" -H "x-admin-auth: $ADMIN"
+curl -s "$API/admin/mails?limit=20&offset=0&address=support@example.com" -H "x-admin-auth: $ADMIN"
+curl -s -X DELETE "$API/admin/delete_address/12" -H "x-admin-auth: $ADMIN"
+```
+
+### Управление вебхуком любого адреса
+
+```bash
+# read (configured=false means nothing is stored yet)
+curl -s "$API/admin/address/12/webhook" -H "x-admin-auth: $ADMIN"
+# create or replace; missing fields take the defaults
+curl -s -X POST "$API/admin/address/12/webhook" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"enabled": true, "url": "https://hooks.example.com/mail"}'
+# remove
+curl -s -X DELETE "$API/admin/address/12/webhook" -H "x-admin-auth: $ADMIN"
+```
+
+### Пользователи и вебхуки аккаунта
+
+```bash
+# create a user together with its account webhook
+curl -s -X POST "$API/admin/users" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"email": "alice@example.com", "password": "<sha256 hex of the password>",
+       "webhook": {"enabled": true, "url": "https://hooks.example.com/alice"}}'
+# bind an address to the user
+curl -s -X POST "$API/admin/users/bind_address" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"user_email": "alice@example.com", "address": "support@example.com"}'
+# read / replace / remove the account webhook of user 3
+curl -s "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN"
+curl -s -X POST "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" -d '{"enabled": false}'
+curl -s -X DELETE "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN"
+```
+
+### Настройки, роли, очистка и отправка
+
+```bash
+curl -s "$API/admin/account_settings" -H "x-admin-auth: $ADMIN"
+curl -s -X POST "$API/admin/user_roles" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" -d '{"user_id": 3, "role_text": "vip"}'
+curl -s -X POST "$API/admin/cleanup" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" -d '{"cleanType": "mails", "cleanDays": 30}'
+curl -s -X POST "$API/admin/send_mail" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" \
+  -d '{"from_mail": "support@example.com", "to_mail": "someone@gmail.com",
+       "subject": "Hello", "content": "Hi", "is_html": false}'
+```
+
+### Вебхук аккаунта через пользовательский API
+
+```bash
+TOKEN=$(curl -s -X POST "$API/user_api/login" -H "Content-Type: application/json" \
+  -d '{"email": "alice@example.com", "password": "<sha256 hex>"}' | jq -r .jwt)
+curl -s -X POST "$API/user_api/webhook/settings" -H "x-user-token: $TOKEN" \
+  -H "Content-Type: application/json" -d '{"enabled": true, "url": "https://hooks.example.com/alice"}'
+```
+
+## Уровни вебхуков
+
+Для одного письма могут сработать три вебхука, у каждого свой фильтр: **глобальный вебхук администратора** (`/admin/mail_webhook/settings`), **вебхук адреса** (`/api/webhook/settings` или `/admin/address/{id}/webhook`) и **вебхук аккаунта** пользователя, к которому привязан адрес (`/user_api/webhook/settings` или `/admin/users/{user_id}/webhook`). См. [Настройка вебхука](./webhook).

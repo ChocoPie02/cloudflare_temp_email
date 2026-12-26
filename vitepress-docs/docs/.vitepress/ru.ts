@@ -61,6 +61,7 @@ export const ru = localizedDocs('ru', {
     "Configure SMTP/IMAP Mail Client": "Настройка клиента SMTP/IMAP",
     "OAuth2 Third-party Login": "Вход через OAuth2",
     "API Endpoints": "Методы API",
+    "Admin API (OpenAPI / Swagger)": "API администратора (OpenAPI / Swagger)",
     "New Address API": "API создания адреса",
     "View Email API": "API чтения писем",
     "AI Agent Mailbox Usage": "Почта для ИИ-агентов",

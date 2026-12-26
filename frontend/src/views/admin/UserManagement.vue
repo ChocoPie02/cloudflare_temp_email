@@ -9,6 +9,7 @@ import { api } from '../../api'
 import { getErrorMessage, hashPassword, utcToLocalDate } from '../../utils';
 
 import UserAddressManagement from './UserAddressManagement.vue'
+import EntityWebhookModal from '../../components/EntityWebhookModal.vue'
 
 interface UserRoleItem {
     role: string
@@ -31,6 +32,10 @@ interface AdminUserListResponse {
 
 const { loading, openSettings, useUTCDate } = useGlobalState()
 const message = useMessage()
+
+// per-user (account) webhook editor (admin API)
+const showWebhook = ref(false)
+const webhookTarget = ref<{ id: number | null, name: string }>({ id: null, name: '' })
 
 const { t } = useScopedI18n('views.admin.UserManagement')
 const data = ref<AdminUserRow[]>([])
@@ -274,6 +279,19 @@ const columns: DataTableColumns<AdminUserRow> = [
                                         {
                                             text: true,
                                             onClick: () => {
+                                                webhookTarget.value = { id: row.id, name: row.user_email };
+                                                showWebhook.value = true;
+                                            }
+                                        },
+                                        { default: () => t('webhook') }
+                                    ),
+                                    show: !!openSettings.value?.enableWebhook
+                                },
+                                {
+                                    label: () => h(NButton,
+                                        {
+                                            text: true,
+                                            onClick: () => {
                                                 curUserId.value = row.id;
                                                 user.value.email = '';
                                                 user.value.password = '';
@@ -368,6 +386,7 @@ onMounted(async () => {
                 </n-button>
             </template>
         </n-modal>
+        <EntityWebhookModal v-model:show="showWebhook" kind="user" :id="webhookTarget.id" :name="webhookTarget.name" />
         <n-modal v-model:show="showUserAddressManagement" preset="card" :title="t('userAddressManagement')"
             style="width: 720px;">
             <UserAddressManagement :user_id="curUserId" />

@@ -43,6 +43,9 @@ export default config;' > vite.config.ts
 
 # Empty VITE_API_BASE so frontend uses same-origin (proxied through Vite)
 ENV VITE_API_BASE=
+# The app defaults to English. The locale tests pin Chinese as the default so
+# they keep covering the prefixed /en/ routes and the unprefixed default route.
+ENV VITE_DEFAULT_LANG=zh
 
 EXPOSE 5173
 

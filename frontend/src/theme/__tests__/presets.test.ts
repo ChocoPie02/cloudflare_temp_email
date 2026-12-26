@@ -21,24 +21,24 @@ describe('theme presets and palette resolver', () => {
     window.localStorage?.clear?.()
   })
 
-  it('provides 5 light presets and 5 dark presets with Emerald as default', () => {
+  it('provides 5 light presets and 5 dark presets with Indigo as default', () => {
     expect(Object.keys(LIGHT_THEME_PRESETS)).toHaveLength(5)
     expect(Object.keys(DARK_THEME_PRESETS)).toHaveLength(5)
-    expect(resolveThemePalette(false).id).toBe('emerald-light')
-    expect(resolveThemePalette(true).id).toBe('emerald-dark')
+    expect(resolveThemePalette(false).id).toBe('indigo-light')
+    expect(resolveThemePalette(true).id).toBe('indigo-dark')
   })
 
   it.each(['unknown-id', 'constructor', '__proto__'])(
-    'falls back to Emerald for invalid or inherited key %s in light and dark modes',
+    'falls back to Indigo for invalid or inherited key %s in light and dark modes',
     (invalidId) => {
-      expect(getLightThemePreset(invalidId).id).toBe('emerald-light')
-      expect(getDarkThemePreset(invalidId).id).toBe('emerald-dark')
-      expect(resolveThemePalette(false, invalidId, invalidId).id).toBe('emerald-light')
-      expect(resolveThemePalette(true, invalidId, invalidId).id).toBe('emerald-dark')
+      expect(getLightThemePreset(invalidId).id).toBe('indigo-light')
+      expect(getDarkThemePreset(invalidId).id).toBe('indigo-dark')
+      expect(resolveThemePalette(false, invalidId, invalidId).id).toBe('indigo-light')
+      expect(resolveThemePalette(true, invalidId, invalidId).id).toBe('indigo-dark')
     },
   )
 
-  it('keeps Appearance preview in sync with applied Emerald fallback after invalid saved preset IDs', () => {
+  it('keeps Appearance preview in sync with applied Indigo fallback after invalid saved preset IDs', () => {
     const state = useGlobalState()
     for (const invalidId of ['constructor', '__proto__']) {
       state.lightThemePreset.value = invalidId
@@ -52,8 +52,8 @@ describe('theme presets and palette resolver', () => {
 
       const appliedLight = resolveThemePalette(false, state.lightThemePreset.value, state.darkThemePreset.value)
       const appliedDark = resolveThemePalette(true, state.lightThemePreset.value, state.darkThemePreset.value)
-      expect(appliedLight.id).toBe('emerald-light')
-      expect(appliedDark.id).toBe('emerald-dark')
+      expect(appliedLight.id).toBe('indigo-light')
+      expect(appliedDark.id).toBe('indigo-dark')
       expect(container.textContent).toContain(appliedLight.label)
       expect(container.textContent).toContain(appliedDark.label)
 
@@ -79,7 +79,8 @@ describe('theme presets and palette resolver', () => {
     const ltrOverrides = getNaiveThemeOverrides(true, false, palette)
     expect(ltrOverrides.common?.primaryColor).toBe('#38bdf8')
     expect(ltrOverrides.common?.errorColor).toBe('#f87171')
-    expect(ltrOverrides.common?.fontFamily).toBeUndefined()
+    expect(ltrOverrides.common?.fontFamily).toContain('Inter')
+    expect(ltrOverrides.common?.fontFamily).not.toContain('Noto Sans Arabic')
 
     const rtlOverrides = getNaiveThemeOverrides(true, true, palette)
     expect(rtlOverrides.common?.fontFamily).toContain('Noto Sans Arabic')

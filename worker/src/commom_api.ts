@@ -7,8 +7,14 @@ import { CONSTANTS } from './constants';
 import { isS3Enabled } from './mails_api/s3_attachment';
 import { isAnySendMailEnabled } from './common';
 import { getWebhookAttachment } from './open_api/webhook_attachment';
+import { buildOpenApiSpec } from './openapi/spec';
 
 const api = new Hono<HonoCustomType>
+
+api.get('/open_api/openapi.json', (c) => {
+    const origin = new URL(c.req.url).origin;
+    return c.json(buildOpenApiSpec(origin, CONSTANTS.VERSION));
+});
 
 api.get('/open_api/settings', async (c) => {
     // check header x-custom-auth

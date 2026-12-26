@@ -7,6 +7,15 @@ import { useGlobalState } from '../store'
 import { api } from '../api'
 import { getErrorMessage, getRouterPathWithLang, hashPassword } from '../utils'
 import Turnstile from '../components/Turnstile.vue'
+import DashboardLayout from '../components/DashboardLayout.vue'
+import type { DashboardItem } from '../components/DashboardLayout.vue'
+import {
+  RocketLaunchOutlined, AlternateEmailOutlined, PeopleAltOutlined, MailOutlined,
+  InsightsOutlined, RedeemOutlined, BuildOutlined, PaletteOutlined,
+  AdminPanelSettingsOutlined, InfoOutlined, ApiOutlined,
+} from '@vicons/material'
+import { Telegram as TelegramIcon } from '@vicons/fa'
+import { APP_CONFIG } from '../config'
 
 import SenderAccess from './admin/SenderAccess.vue'
 import Statistics from "./admin/Statistics.vue"
@@ -34,7 +43,7 @@ import RedeemCodes from './admin/RedeemCodes.vue';
 
 const {
   adminAuth, showAdminAuth, adminTab, loading,
-  globalTabplacement, showAdminPage, userSettings,
+  showAdminPage, userSettings,
   openSettings, showUserSystem
 } = useGlobalState()
 const message = useMessage()
@@ -83,6 +92,41 @@ const handleLogout = async () => {
 const { t, locale } = useScopedI18n('views.Admin')
 
 const showAdminPasswordModal = computed(() => !showAdminPage.value || showAdminAuth.value)
+
+// Swagger UI is served by the frontend at /api-docs/ and reads the worker's OpenAPI document
+const apiDocsUrl = computed(() => {
+  const apiBase = APP_CONFIG.API_BASE.replace(/\/$/, '')
+  return apiBase ? `/api-docs/?api=${encodeURIComponent(apiBase)}` : '/api-docs/'
+})
+
+const dashboardItems = computed<DashboardItem[]>(() => {
+  const setup = t('groupSetup')
+  const manage = t('groupManage')
+  const system = t('groupSystem')
+  const items: (DashboardItem | false)[] = [
+    { key: 'qucickSetup', label: t('qucickSetup'), icon: RocketLaunchOutlined, group: setup },
+    { key: 'statistics', label: t('statistics'), icon: InsightsOutlined, group: setup },
+    { key: 'account', label: t('mailbox_management'), icon: AlternateEmailOutlined, group: manage },
+    showUserSystem.value && { key: 'user', label: t('user'), icon: PeopleAltOutlined, group: manage },
+    { key: 'mails', label: t('mails'), icon: MailOutlined, group: manage },
+    { key: 'telegram', label: t('telegram'), icon: TelegramIcon, group: manage },
+    !!openSettings.value.enableRedeemCode && { key: 'redeemCodes', label: t('redeemCodes'), icon: RedeemOutlined, group: manage },
+    { key: 'maintenance', label: t('maintenance'), icon: BuildOutlined, group: system },
+    { key: 'appearance', label: t('appearance'), icon: PaletteOutlined, group: system },
+    { key: 'adminAccount', label: t('adminAccount'), icon: AdminPanelSettingsOutlined, group: system },
+    { key: 'about', label: t('about'), icon: InfoOutlined, group: system },
+    { key: 'apiDocs', label: t('apiDocs'), icon: ApiOutlined, group: system, href: apiDocsUrl.value },
+  ]
+  return items.filter((item): item is DashboardItem => !!item)
+})
+
+// fall back to the first section when the stored tab is hidden (e.g. user system disabled)
+const activeAdminTab = computed({
+  get: () => dashboardItems.value.some(item => item.key === adminTab.value && !item.href)
+    ? adminTab.value
+    : 'account',
+  set: (value: string) => { adminTab.value = value },
+})
 const tmpAdminAuth = ref('')
 // 判断是否通过 admin password 登录（而非用户管理员权限）
 const isAdminPasswordLogin = computed(() => !!adminAuth.value)
@@ -120,9 +164,10 @@ onMounted(async () => {
         </n-button>
       </template>
     </n-modal>
-    <n-tabs v-if="showAdminPage" type="card" v-model:value="adminTab" :placement="globalTabplacement">
-      <n-tab-pane name="qucickSetup" :tab="t('qucickSetup')">
-        <n-tabs key="quick-setup-tabs" type="bar" justify-content="center" animated>
+    <DashboardLayout v-if="showAdminPage" v-model="activeAdminTab" :items="dashboardItems"
+      :title="t('adminConsole')" :subtitle="openSettings.title" :sections-label="t('sections')">
+      <template v-if="activeAdminTab === 'qucickSetup'">
+        <n-tabs key="quick-setup-tabs" type="line" animated>
           <n-tab-pane name="database" :tab="t('database')">
             <DatabaseManager />
           </n-tab-pane>
@@ -136,9 +181,9 @@ onMounted(async () => {
             <WorkerConfig />
           </n-tab-pane>
         </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="account" :tab="t('mailbox_management')">
-        <n-tabs key="account-tabs" type="bar" justify-content="center" animated>
+      </template>
+      <template v-if="activeAdminTab === 'account'">
+        <n-tabs key="account-tabs" type="line" animated>
           <n-tab-pane name="account" :tab="t('mailbox_list')">
             <Account />
           </n-tab-pane>
@@ -161,9 +206,9 @@ onMounted(async () => {
             <Webhook />
           </n-tab-pane>
         </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane v-if="showUserSystem" name="user" :tab="t('user')">
-        <n-tabs key="user-tabs" type="bar" justify-content="center" animated>
+      </template>
+      <template v-if="showUserSystem && activeAdminTab === 'user'">
+        <n-tabs key="user-tabs" type="line" animated>
           <n-tab-pane name="user_management" :tab="t('user_management')">
             <UserManagement />
           </n-tab-pane>
@@ -177,9 +222,9 @@ onMounted(async () => {
             <RoleAddressConfig />
           </n-tab-pane>
         </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="mails" :tab="t('mails')">
-        <n-tabs key="mails-tabs" type="bar" justify-content="center" animated>
+      </template>
+      <template v-if="activeAdminTab === 'mails'">
+        <n-tabs key="mails-tabs" type="line" animated>
           <n-tab-pane name="mails" :tab="t('mails')">
             <Mails />
           </n-tab-pane>
@@ -196,18 +241,18 @@ onMounted(async () => {
             <MailWebhook />
           </n-tab-pane>
         </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="telegram" :tab="t('telegram')">
+      </template>
+      <template v-if="activeAdminTab === 'telegram'">
         <Telegram />
-      </n-tab-pane>
-      <n-tab-pane name="statistics" :tab="t('statistics')">
+      </template>
+      <template v-if="activeAdminTab === 'statistics'">
         <Statistics />
-      </n-tab-pane>
-      <n-tab-pane v-if="openSettings.enableRedeemCode" name="redeemCodes" :tab="t('redeemCodes')">
+      </template>
+      <template v-if="openSettings.enableRedeemCode && activeAdminTab === 'redeemCodes'">
         <RedeemCodes />
-      </n-tab-pane>
-      <n-tab-pane name="maintenance" :tab="t('maintenance')">
-        <n-tabs key="maintenance-tabs" type="bar" justify-content="center" animated>
+      </template>
+      <template v-if="activeAdminTab === 'maintenance'">
+        <n-tabs key="maintenance-tabs" type="line" animated>
           <n-tab-pane name="database" :tab="t('database')">
             <DatabaseManager />
           </n-tab-pane>
@@ -218,11 +263,11 @@ onMounted(async () => {
             <Maintenance />
           </n-tab-pane>
         </n-tabs>
-      </n-tab-pane>
-      <n-tab-pane name="appearance" :tab="t('appearance')">
+      </template>
+      <template v-if="activeAdminTab === 'appearance'">
         <Appearance />
-      </n-tab-pane>
-      <n-tab-pane name="adminAccount" :tab="t('adminAccount')">
+      </template>
+      <template v-if="activeAdminTab === 'adminAccount'">
         <div style="display: flex; justify-content: center; padding: 20px;">
           <n-card style="width: 600px;">
             <n-space vertical>
@@ -235,11 +280,11 @@ onMounted(async () => {
             </n-space>
           </n-card>
         </div>
-      </n-tab-pane>
-      <n-tab-pane name="about" :tab="t('about')">
+      </template>
+      <template v-if="activeAdminTab === 'about'">
         <About />
-      </n-tab-pane>
-    </n-tabs>
+      </template>
+    </DashboardLayout>
     <n-modal v-model:show="showLogoutModal" preset="dialog" :title="t('logoutConfirmTitle')">
       <p>{{ t('logoutConfirmContent') }}</p>
       <template #action>

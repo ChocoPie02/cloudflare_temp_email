@@ -46,7 +46,8 @@
 
 - [x] 完全な `Telegram Bot`、`Telegram` プッシュ通知、Telegram Bot ミニアプリに対応します
 - [x] `SMTP proxy server` を追加し、`SMTP` によるメール送信と `IMAP` によるメール閲覧に対応します
-- [x] Webhook とメッセージプッシュ連携に対応します
+- [x] Webhook とメッセージプッシュ連携に対応します（アドレス単位・ユーザーアカウント単位）
+- [x] 管理者 API の OpenAPI 3.1 ドキュメントと Swagger UI を提供します
 - [x] `CF Turnstile` CAPTCHA 検証に対応します
 - [x] 悪用を防ぐためのレート制限を設定できます
 - [x] **Agent フレンドリー**：組み込みの [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) skill により、AI agent がメールボックスを直接利用できます。詳しくは[ドキュメント](https://temp-mail-docs.awsl.uk/ja/guide/feature/agent-email)を参照してください
