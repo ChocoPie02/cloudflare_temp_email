@@ -61,6 +61,7 @@
 - 找到 `Deploy Backend` 点击 `Run workflow` 选择分支手动部署
 - 如果需要前后端分离并直连 Worker, 找到 `Deploy Frontend`，点击 `Run workflow` 选择分支手动部署
 - 如果需要通过 Page Functions 转发后端请求的 Pages 部署, 找到 `Deploy Frontend with page function`，点击 `Run workflow` 手动部署
+- 每次推送到 `main` 也会自动运行这些工作流。只修改 Markdown、`docs/`、`vitepress-docs/` 或 `e2e/` 的推送不会触发部署；未设置 `FRONTEND_NAME` 或 `PAGE_TOML` 时，两个前端工作流会跳过部署。`Deploy Backend` 需要 `BACKEND_TOML`，不通过 GitHub 部署 Worker 时请禁用它。
 
 测试收件前，请开启邮件路由并将 Catch-all 规则指向已部署的 Worker。[配置邮件路由](../email-routing)
 

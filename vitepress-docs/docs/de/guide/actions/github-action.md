@@ -61,6 +61,7 @@ Setzen Sie in `PAGE_TOML` das oberste Feld `name` auf den Namen des Cloudflare-P
 - Finden Sie `Deploy Backend` und klicken Sie auf `Run workflow`, um einen Branch auszuwählen und den Deployment manuell durchzuführen.
 - Wenn Sie eine separate Frontend- und Backend-Bereitstellung benötigen, die direkt mit Worker kommuniziert, finden Sie `Deploy Frontend` und klicken Sie auf `Run workflow`, um einen Branch auszuwählen und manuell bereitzustellen.
 - Wenn Sie Seitenbereitstellung mit Seitenfunktionen zur Weiterleitung von Backend-Anforderungen benötigen, suchen Sie nach `Deploy Frontend with page function` und klicken Sie auf `Run workflow` zur manuellen Bereitstellung
+- Jeder Push auf `main` startet diese Workflows ebenfalls automatisch. Pushes, die nur Markdown, `docs/`, `vitepress-docs/` oder `e2e/` ändern, lösen kein Deployment aus; die beiden Frontend-Workflows überspringen das Deployment, wenn `FRONTEND_NAME` bzw. `PAGE_TOML` fehlt. `Deploy Backend` braucht `BACKEND_TOML`; deaktiviere ihn, wenn du den Worker nicht über GitHub deployst.
 
 Aktivieren Sie vor dem Empfangstest Email Routing und leiten Sie die Catch-all-Regel an den bereitgestellten Worker weiter. [Email Routing einrichten](../email-routing)
 

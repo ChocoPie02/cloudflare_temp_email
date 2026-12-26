@@ -61,6 +61,7 @@ For `PAGE_TOML`, set the top-level `name` to your Cloudflare Pages project name 
 - Find `Deploy Backend` and click `Run workflow` to select a branch and deploy manually
 - If you need separate frontend and backend deployment that talks to Worker directly, find `Deploy Frontend` and click `Run workflow` to select a branch and deploy manually
 - If you need Pages deployment with Page Functions forwarding backend requests, find `Deploy Frontend with page function` and click `Run workflow` to deploy manually
+- Every push to `main` also runs these workflows automatically. Pushes that only change Markdown, `docs/`, `vitepress-docs/` or `e2e/` do not deploy, and the two frontend workflows skip their deploy when `FRONTEND_NAME` or `PAGE_TOML` is not set. `Deploy Backend` needs `BACKEND_TOML`; disable it if you do not deploy the Worker from GitHub.
 
 Before testing incoming mail, set up Email Routing and direct the catch-all rule to the deployed Worker. [Email Routing](../email-routing)
 

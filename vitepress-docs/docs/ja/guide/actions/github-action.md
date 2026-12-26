@@ -61,6 +61,7 @@
 - `Deploy Backend`を探し、`Run workflow`をクリックしてブランチを選択し、手動でデプロイします。
 - 直接Workerと通信する別々のフロントエンドとバックエンドのデプロイが必要な場合は、`Deploy Frontend`を探し、`Run workflow`をクリックしてブランチを選択し、手動でデプロイします。
 - Page Functionsがバックエンドリクエストを転送するページのデプロイが必要な場合は、`Deploy Frontend with page function`を探し、`Run workflow`をクリックして手動でデプロイします。
+- `main` へのプッシュでもこれらのワークフローが自動で実行されます。Markdown、`docs/`、`vitepress-docs/`、`e2e/` だけを変更したプッシュではデプロイされず、`FRONTEND_NAME` または `PAGE_TOML` が未設定なら 2 つのフロントエンドワークフローはデプロイをスキップします。`Deploy Backend` には `BACKEND_TOML` が必要です。GitHub から Worker をデプロイしない場合は無効にしてください。
 
 受信をテストする前に Email Routing を有効にし、Catch-all ルールをデプロイした Worker に向けます。[メールルーティングを設定する](../email-routing)
 

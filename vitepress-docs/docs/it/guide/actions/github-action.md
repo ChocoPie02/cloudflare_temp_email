@@ -61,6 +61,7 @@ Per `PAGE_TOML`, impostare il livello superiore `name` al tuo Cloudflare Pages n
 - Trova `Deploy Backend` e fai clic su `Run workflow` per selezionare un ramo e distribuire manualmente
 - Se hai bisogno di un frontend separato e di un backend di distribuzione che parla direttamente a Worker, trova `Deploy Frontend` e fai clic su `Run workflow` per selezionare un ramo e distribuire manualmente
 - Se avete bisogno di distribuzione di pagine con funzioni di pagina che inoltrano richieste di backend, trovare `Deploy Frontend with page function` e fare clic su `Run workflow` per distribuire manualmente
+- Ogni push su `main` esegue anche questi workflow automaticamente. I push che modificano solo Markdown, `docs/`, `vitepress-docs/` o `e2e/` non eseguono il deploy, e i due workflow frontend saltano il deploy se `FRONTEND_NAME` o `PAGE_TOML` non è impostato. `Deploy Backend` richiede `BACKEND_TOML`; disattivalo se non esegui il deploy del Worker da GitHub.
 
 Prima di testare la posta in arrivo, impostare Email Routing e dirigere la regola catch-all per i dispiegati Worker. [Email Routing](../email-routing)
 

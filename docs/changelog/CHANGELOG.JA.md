@@ -19,6 +19,7 @@
 
 ### 新機能
 
+- feat: |Actions| `main` へのプッシュごとに Worker とフロントエンドを自動デプロイします（ドキュメント・テスト・Markdown だけの変更は対象外）。
 - feat: |Webhook| アカウントに紐付く全アドレスで動作するユーザー単位のアカウント Webhook を追加しました。ユーザーセンターまたは `/user_api/webhook/*` で設定できます。
 - feat: |Webhook| アドレス作成（`/admin/new_address`、`/api/new_address`）とユーザー作成（`/admin/users`）で任意の `webhook` を受け付け、任意のアドレス／ユーザーの Webhook を取得・保存・削除する管理者 API を追加しました。
 - feat: |API| `/open_api/openapi.json` で OpenAPI 3.1 ドキュメントを、`/api-docs/` で Swagger UI ページを公開し、管理者 API ガイドと例を追加しました。

@@ -7,7 +7,20 @@ on:
   push:
     tags:
       - "v*"
+    # deploy every push to main; docs, tests and changelogs alone do not deploy
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "vitepress-docs/**"
+      - "e2e/**"
   workflow_dispatch:
+
+# one deploy at a time; a newer push waits instead of cancelling a running deploy
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
 
 jobs:
   deploy-frontend:
