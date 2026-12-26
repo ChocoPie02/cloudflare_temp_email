@@ -43,6 +43,7 @@
 
 ### 問題修復
 
+- fix: |CI| 後端部署失敗時，工作流程現在會輸出 wrangler 的錯誤行（不含變數），而不再只顯示結束碼。
 - fix: |API| `/api-docs/` 的 Swagger UI 頁面現在使用前端設定的 Worker 位址（`VITE_API_BASE` 或執行時 `API_BASE`），而非前端網域；前端與 Worker 不在同一網域時不需 `?api=` 也能載入。
 - fix: |地址| 登入使用者建立地址時現在會套用角色的地址數量限制，之前錯誤地使用了全域限制。
 - fix: |API| 請求本文的 JSON 格式錯誤時回傳 HTTP 400。

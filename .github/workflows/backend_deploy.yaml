@@ -80,13 +80,19 @@ jobs:
           if [ "$debug_mode" = "true" ]; then
             pnpm run deploy
           else
-            if pnpm run deploy >/dev/null 2>&1; then
+            # the full output lists the vars with their values, so keep it out of
+            # the (possibly public) log and only show wrangler's error lines
+            if pnpm run deploy >deploy.log 2>&1; then
               echo "Deploy succeeded"
             else
               code=$?
               echo "Command failed with exit code $code"
+              sed 's/\x1b\[[0-9;]*m//g' deploy.log | grep -E '\[ERROR\]|\[code: [0-9]+\]' || true
+              echo "Set the DEBUG_MODE secret to true to see the full output (it includes your vars)."
+              rm -f deploy.log
               exit "$code"
             fi
+            rm -f deploy.log
           fi
           echo "Deployed for tag ${{ github.ref_name }}"
         env:

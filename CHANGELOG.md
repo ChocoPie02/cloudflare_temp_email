@@ -43,6 +43,7 @@
 
 ### Bug Fixes
 
+- fix: |CI| The backend deploy workflow now prints wrangler's error lines when a deploy fails (without the vars), instead of only the exit code.
 - fix: |API| The Swagger UI page at `/api-docs/` now uses the frontend's worker URL (`VITE_API_BASE` or runtime `API_BASE`) instead of the frontend domain, so it loads without `?api=` when the frontend and worker are on different domains.
 - fix: |Address| Creating an address while logged in now applies the role address limit; the global limit was used instead.
 - fix: |API| Return HTTP 400 for malformed JSON request bodies.

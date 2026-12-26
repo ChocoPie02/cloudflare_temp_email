@@ -43,6 +43,7 @@
 
 ### Corrections des bugs
 
+- fix: |CI| Quand le déploiement du backend échoue, le workflow affiche désormais les lignes d’erreur de wrangler (sans les variables) au lieu du seul code de sortie.
 - fix: |API| La page Swagger UI `/api-docs/` utilise désormais l’URL du worker du frontend (`VITE_API_BASE` ou `API_BASE` à l’exécution) au lieu du domaine du frontend, et se charge sans `?api=` quand ils sont sur des domaines différents.
 - fix: |Adresse| La création d’une adresse en étant connecté applique désormais la limite d’adresses du rôle au lieu de la limite globale.
 - fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé.
