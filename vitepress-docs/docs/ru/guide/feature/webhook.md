@@ -30,6 +30,30 @@ URL вебхуков должны быть публичными адресами
 
 ![телеграмма](/feature/address-webhook.png)
 
+## Вебхук аккаунта (для каждого пользователя)
+
+У каждого аккаунта может быть собственный вебхук. Он срабатывает для каждого письма, полученного **любым адресом, привязанным к аккаунту**, — настраивать адреса по одному не нужно. Пользователи задают его в **Личный кабинет → Вебхук**, администраторы — в **Консоль администратора → Пользователь → Действия → Вебхук аккаунта**.
+
+Если у адреса есть и собственный вебхук, срабатывают оба. Список разрешённых адресов администратора (`enableAllowList`) действует и здесь: для неразрешённого адреса не срабатывает ни один.
+
+Вебхуки можно задать и без JWT адреса, сразу при создании:
+
+- Поле `webhook` в `POST /admin/new_address`, `POST /api/new_address` и `POST /admin/users`: проверяется до создания.
+- `GET` / `POST` / `DELETE` `/admin/address/{id}/webhook` и `/admin/users/{user_id}/webhook` (заголовок `x-admin-auth`).
+- `GET` / `POST` `/user_api/webhook/settings`, `POST /user_api/webhook/test`, `POST /user_api/webhook/check_filter` (заголовок `x-user-token`).
+
+```bash
+# address webhook in the same call that creates the address
+curl -s -X POST "$API/admin/new_address" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"name": "support", "domain": "example.com", "webhook": {"enabled": true, "url": "https://hooks.example.com/mail"}}'
+
+# account webhook of user 3 (all addresses bound to the user)
+curl -s -X POST "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"enabled": true, "url": "https://hooks.example.com/user-3"}'
+```
+
+При удалении адреса или пользователя удаляется и его вебхук. Все маршруты: [API администратора (OpenAPI / Swagger)](./admin-api).
+
 ## Почтовые фильтры {#mail-filters}
 
 ![Webhook Фильтровый редактор](/feature/webhook-filter.webp)

@@ -61,6 +61,7 @@ export const it = localizedDocs('it', {
     "Configure SMTP/IMAP Mail Client": "Configurare un client SMTP/IMAP",
     "OAuth2 Third-party Login": "Accesso tramite OAuth2",
     "API Endpoints": "Endpoint API",
+    "Admin API (OpenAPI / Swagger)": "API di amministrazione (OpenAPI / Swagger)",
     "New Address API": "API per creare un indirizzo",
     "View Email API": "API per leggere le email",
     "AI Agent Mailbox Usage": "Casella di posta per agenti IA",

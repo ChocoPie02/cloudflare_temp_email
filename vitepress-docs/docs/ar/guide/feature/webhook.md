@@ -30,6 +30,30 @@
 
 ![برقية](/feature/address-webhook.png)
 
+## Webhook الحساب (لكل مستخدم مسجَّل)
+
+يمكن لكل حساب مستخدم امتلاك Webhook خاص به. يعمل مع كل رسالة يستلمها **أي عنوان مرتبط بهذا الحساب**، فلا حاجة لإعداد العناوين واحدًا تلو الآخر. يضبطه المستخدم من **مركز المستخدم ← Webhook**، ويضبطه المسؤول من **لوحة الإدارة ← المستخدم ← الإجراءات ← Webhook الحساب**.
+
+إذا كان للعنوان Webhook خاص به أيضًا فسيعمل الاثنان. تنطبق قائمة السماح لدى المسؤول (`enableAllowList`) أيضًا: العنوان غير المسموح لا يشغّل أيًا منهما.
+
+يمكن أيضًا ضبط Webhook دون JWT العنوان ومباشرة عند إنشائه:
+
+- الحقل `webhook` في `POST /admin/new_address` و`POST /api/new_address` و`POST /admin/users`: يُتحقق منه قبل الإنشاء.
+- `GET` / `POST` / `DELETE` `/admin/address/{id}/webhook` و`/admin/users/{user_id}/webhook` (الترويسة `x-admin-auth`).
+- `GET` / `POST` `/user_api/webhook/settings` و`POST /user_api/webhook/test` و`POST /user_api/webhook/check_filter` (الترويسة `x-user-token`).
+
+```bash
+# address webhook in the same call that creates the address
+curl -s -X POST "$API/admin/new_address" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"name": "support", "domain": "example.com", "webhook": {"enabled": true, "url": "https://hooks.example.com/mail"}}'
+
+# account webhook of user 3 (all addresses bound to the user)
+curl -s -X POST "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"enabled": true, "url": "https://hooks.example.com/user-3"}'
+```
+
+حذف عنوان أو مستخدم يحذف الـ Webhook الخاص به. جميع المسارات في [واجهة API للإدارة (OpenAPI / Swagger)](./admin-api).
+
 ## مرشحات البريد {#mail-filters}
 
 ![Webhook محرر تصفية](/feature/webhook-filter.webp)

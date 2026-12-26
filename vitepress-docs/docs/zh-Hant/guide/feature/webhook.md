@@ -30,6 +30,30 @@ Webhook URL 必須是公網 `http`/`https` 位址，且不能包含內嵌憑據�
 
 ![telegram](/feature/address-webhook.png)
 
+## 帳戶 Webhook（依登入使用者）
+
+每個使用者帳戶都可以有自己的 Webhook。只要是**綁定到該帳戶的任一信箱**收到郵件就會觸發，不需逐一設定信箱。使用者在 **使用者中心 → Webhook** 設定；管理員可在 **管理控制台 → 使用者 → 操作 → 帳戶 Webhook** 設定。
+
+若信箱本身也設定了 Webhook，兩者都會觸發。管理員允許清單（`enableAllowList`）同樣適用於帳戶 Webhook：未被允許的信箱兩者都不會觸發。
+
+也可以不使用信箱 JWT、在建立信箱時直接設定 Webhook：
+
+- `POST /admin/new_address`、`POST /api/new_address`、`POST /admin/users` 支援 `webhook` 欄位：在建立前驗證。
+- `GET` / `POST` / `DELETE` `/admin/address/{id}/webhook` 與 `/admin/users/{user_id}/webhook`（標頭 `x-admin-auth`）。
+- `GET` / `POST` `/user_api/webhook/settings`、`POST /user_api/webhook/test`、`POST /user_api/webhook/check_filter`（標頭 `x-user-token`）。
+
+```bash
+# address webhook in the same call that creates the address
+curl -s -X POST "$API/admin/new_address" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"name": "support", "domain": "example.com", "webhook": {"enabled": true, "url": "https://hooks.example.com/mail"}}'
+
+# account webhook of user 3 (all addresses bound to the user)
+curl -s -X POST "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"enabled": true, "url": "https://hooks.example.com/user-3"}'
+```
+
+刪除信箱或使用者時會一併刪除其 Webhook。所有介面請見 [管理員 API（OpenAPI / Swagger）](./admin-api)。
+
 ## 郵件過濾
 
 ![Webhook 過濾規則編輯器](/feature/webhook-filter.webp)

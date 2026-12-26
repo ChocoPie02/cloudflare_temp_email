@@ -30,6 +30,30 @@ Webhook URL は、認証情報を埋め込まない公開 `http`/`https` アド�
 
 ![telegram](/feature/address-webhook.png)
 
+## アカウント Webhook（ログインユーザーごと）
+
+各ユーザーアカウントは専用の Webhook を 1 つ持てます。**そのアカウントに紐付いたいずれかのアドレス**がメールを受信するたびに呼び出されるため、アドレスごとに設定する必要はありません。ユーザーは **ユーザーセンター → Webhook**、管理者は **管理コンソール → ユーザー → 操作 → アカウント Webhook** で設定します。
+
+アドレス自身にも Webhook がある場合は両方が呼び出されます。管理者の許可リスト（`enableAllowList`）はアカウント Webhook にも適用され、許可されていないアドレスではどちらも呼び出されません。
+
+Webhook はアドレス JWT なしで、作成と同時に設定することもできます：
+
+- `POST /admin/new_address`、`POST /api/new_address`、`POST /admin/users` の `webhook` フィールド：作成前に検証されます。
+- `GET` / `POST` / `DELETE` `/admin/address/{id}/webhook` と `/admin/users/{user_id}/webhook`（ヘッダー `x-admin-auth`）。
+- `GET` / `POST` `/user_api/webhook/settings`、`POST /user_api/webhook/test`、`POST /user_api/webhook/check_filter`（ヘッダー `x-user-token`）。
+
+```bash
+# address webhook in the same call that creates the address
+curl -s -X POST "$API/admin/new_address" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"name": "support", "domain": "example.com", "webhook": {"enabled": true, "url": "https://hooks.example.com/mail"}}'
+
+# account webhook of user 3 (all addresses bound to the user)
+curl -s -X POST "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"enabled": true, "url": "https://hooks.example.com/user-3"}'
+```
+
+アドレスやユーザーを削除すると、その Webhook も削除されます。全ルートは [管理者 API（OpenAPI / Swagger）](./admin-api) を参照してください。
+
 ## メールフィルター {#mail-filters}
 
 ![Webhookフィルターエディタ](/feature/webhook-filter.webp)

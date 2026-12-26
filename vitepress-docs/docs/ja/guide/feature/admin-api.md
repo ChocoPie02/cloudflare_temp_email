@@ -1,0 +1,122 @@
+# 管理者 API（OpenAPI / Swagger）
+
+管理コンソールの操作はすべて Worker の HTTP API を経由するため、スクリプトや CI、他のサービスから自動化できます。Worker は **OpenAPI 3.1** ドキュメントを公開し、フロントエンドには閲覧とテスト送信ができる **Swagger UI** ページが含まれます。
+
+## 認証
+
+すべての `/admin/*` リクエストで、管理者パスワードを `x-admin-auth` ヘッダーに付けて送信します。サイト全体のパスワード（`PASSWORDS`）がある場合は `x-custom-auth` も送ります。エラーは 4xx/5xx のプレーンテキストで返り、`x-lang: en` で英語になります。
+
+| パス | ヘッダー |
+| --- | --- |
+| `/admin/*` | `x-admin-auth: <管理者パスワード>` |
+| `/api/*` | `Authorization: Bearer <アドレス JWT>` |
+| `/user_api/*` | `x-user-token: <ユーザー JWT>` |
+| （すべて） | 設定時は `x-custom-auth: <サイトパスワード>` |
+
+## Swagger UI
+
+`https://<フロントエンド>/api-docs/`（または **管理コンソール → システム → API ドキュメント**）を開きます。ページは Worker から `/open_api/openapi.json` を読み込みます。フロントエンドと Worker のドメインが異なる場合は、上部の入力欄に Worker の URL を入れるか、`/api-docs/?api=https://<worker>` を開いてください。**Authorize** で `AdminAuth` に管理者パスワードを入れると、各ルートで **Try it out** が使えます。
+
+## OpenAPI ドキュメントのダウンロード
+
+ドキュメントは公開されており認証は不要です。Postman、Insomnia、クライアント生成ツールに取り込めます。`docs/openapi/openapi.json` にもコピーがあります（`worker/` で `node scripts/gen-openapi.mjs` を実行して再生成）。
+
+```bash
+curl -s "$API/open_api/openapi.json" -o openapi.json
+```
+
+## 例
+
+まずシェル変数を 2 つ設定します：
+
+```bash
+export API=https://temp-email-api.example.com   # your worker URL
+export ADMIN=your-admin-password                 # one of ADMIN_PASSWORDS
+```
+
+### アドレスと Webhook を 1 回の呼び出しで作成
+
+```bash
+curl -s -X POST "$API/admin/new_address" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{
+    "name": "support",
+    "domain": "example.com",
+    "enablePrefix": false,
+    "webhook": {
+      "enabled": true,
+      "url": "https://hooks.example.com/mail",
+      "body": "{\"to\":\"${to}\",\"subject\":\"${subject}\",\"text\":\"${parsedText}\"}"
+    }
+  }'
+# => {"jwt":"...","address":"support@example.com","password":null,"address_id":12}
+```
+
+`webhook` は任意で、アドレス作成前に検証されます。URL が不正なら 400 を返し、何も作成されません。`ENABLE_WEBHOOK = true` と `KV` バインドが必要です。`/api/new_address` も同じフィールドを受け付けます。
+
+### 一覧・参照・削除
+
+```bash
+curl -s "$API/admin/address?limit=20&offset=0&query=support" -H "x-admin-auth: $ADMIN"
+curl -s "$API/admin/mails?limit=20&offset=0&address=support@example.com" -H "x-admin-auth: $ADMIN"
+curl -s -X DELETE "$API/admin/delete_address/12" -H "x-admin-auth: $ADMIN"
+```
+
+### 任意のアドレスの Webhook を管理
+
+```bash
+# read (configured=false means nothing is stored yet)
+curl -s "$API/admin/address/12/webhook" -H "x-admin-auth: $ADMIN"
+# create or replace; missing fields take the defaults
+curl -s -X POST "$API/admin/address/12/webhook" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"enabled": true, "url": "https://hooks.example.com/mail"}'
+# remove
+curl -s -X DELETE "$API/admin/address/12/webhook" -H "x-admin-auth: $ADMIN"
+```
+
+### ユーザーとアカウント Webhook
+
+```bash
+# create a user together with its account webhook
+curl -s -X POST "$API/admin/users" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"email": "alice@example.com", "password": "<sha256 hex of the password>",
+       "webhook": {"enabled": true, "url": "https://hooks.example.com/alice"}}'
+# bind an address to the user
+curl -s -X POST "$API/admin/users/bind_address" \
+  -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"user_email": "alice@example.com", "address": "support@example.com"}'
+# read / replace / remove the account webhook of user 3
+curl -s "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN"
+curl -s -X POST "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" -d '{"enabled": false}'
+curl -s -X DELETE "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN"
+```
+
+### 設定・ロール・クリーンアップ・送信
+
+```bash
+curl -s "$API/admin/account_settings" -H "x-admin-auth: $ADMIN"
+curl -s -X POST "$API/admin/user_roles" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" -d '{"user_id": 3, "role_text": "vip"}'
+curl -s -X POST "$API/admin/cleanup" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" -d '{"cleanType": "mails", "cleanDays": 30}'
+curl -s -X POST "$API/admin/send_mail" -H "x-admin-auth: $ADMIN" \
+  -H "Content-Type: application/json" \
+  -d '{"from_mail": "support@example.com", "to_mail": "someone@gmail.com",
+       "subject": "Hello", "content": "Hi", "is_html": false}'
+```
+
+### ユーザー API からアカウント Webhook を設定
+
+```bash
+TOKEN=$(curl -s -X POST "$API/user_api/login" -H "Content-Type: application/json" \
+  -d '{"email": "alice@example.com", "password": "<sha256 hex>"}' | jq -r .jwt)
+curl -s -X POST "$API/user_api/webhook/settings" -H "x-user-token: $TOKEN" \
+  -H "Content-Type: application/json" -d '{"enabled": true, "url": "https://hooks.example.com/alice"}'
+```
+
+## Webhook の階層
+
+1 通のメールで最大 3 つの Webhook が、それぞれのフィルターで動作します：**管理者のグローバル Webhook**（`/admin/mail_webhook/settings`）、**アドレス Webhook**（`/api/webhook/settings` または `/admin/address/{id}/webhook`）、アドレスが紐付くユーザーの **アカウント Webhook**（`/user_api/webhook/settings` または `/admin/users/{user_id}/webhook`）。[Webhook の設定](./webhook) を参照してください。

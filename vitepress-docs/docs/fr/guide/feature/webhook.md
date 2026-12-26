@@ -30,6 +30,30 @@ Ce projet utilise [chantquanpeng/message-pusher](https://github.com/songquanpeng
 
 ![télégramme](/feature/address-webhook.png)
 
+## Webhook de compte (par utilisateur connecté)
+
+Chaque compte utilisateur peut avoir son propre webhook. Il se déclenche pour chaque e-mail reçu par **n’importe quelle adresse liée à ce compte** : inutile de configurer les adresses une par une. Les utilisateurs le règlent dans **Espace utilisateur → Webhook** ; les admins dans **Console d’administration → Utilisateur → Actions → Webhook du compte**.
+
+Si une adresse a aussi son propre webhook, les deux se déclenchent. La liste d’autorisation admin (`enableAllowList`) s’applique aussi : une adresse non autorisée n’en déclenche aucun.
+
+Les webhooks peuvent aussi être définis sans le JWT de l’adresse, dès sa création :
+
+- Champ `webhook` sur `POST /admin/new_address`, `POST /api/new_address` et `POST /admin/users` : validé avant toute création.
+- `GET` / `POST` / `DELETE` `/admin/address/{id}/webhook` et `/admin/users/{user_id}/webhook` (en-tête `x-admin-auth`).
+- `GET` / `POST` `/user_api/webhook/settings`, `POST /user_api/webhook/test`, `POST /user_api/webhook/check_filter` (en-tête `x-user-token`).
+
+```bash
+# address webhook in the same call that creates the address
+curl -s -X POST "$API/admin/new_address" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"name": "support", "domain": "example.com", "webhook": {"enabled": true, "url": "https://hooks.example.com/mail"}}'
+
+# account webhook of user 3 (all addresses bound to the user)
+curl -s -X POST "$API/admin/users/3/webhook" -H "x-admin-auth: $ADMIN" -H "Content-Type: application/json" \
+  -d '{"enabled": true, "url": "https://hooks.example.com/user-3"}'
+```
+
+Supprimer une adresse ou un utilisateur supprime son webhook. Toutes les routes : [API d’administration (OpenAPI / Swagger)](./admin-api).
+
 ## Filtres de courrier {#mail-filters}
 
 ![Webhook Éditeur de filtres](/feature/webhook-filter.webp)

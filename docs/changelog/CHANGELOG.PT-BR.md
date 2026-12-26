@@ -19,6 +19,10 @@
 
 ### Novos recursos
 
+- feat: |Webhook| Adiciona um webhook de conta por usuário que dispara para todos os endereços vinculados à conta, configurável na Central do usuário e via `/user_api/webhook/*`.
+- feat: |Webhook| Aceita um `webhook` opcional ao criar um endereço (`/admin/new_address`, `/api/new_address`) ou um usuário (`/admin/users`) e adiciona rotas de admin para ler, salvar e remover o webhook de qualquer endereço ou usuário.
+- feat: |API| Publica um documento OpenAPI 3.1 em `/open_api/openapi.json` e uma página Swagger UI em `/api-docs/`, com um guia da API de administração e exemplos.
+- feat: |UI| Redesenha as páginas de administração e de usuário como um painel com barra lateral, novo logotipo e o tema Indigo como padrão; o inglês passa a ser o idioma padrão.
 - feat: |UI| Adiciona os modos de tema Automático, Claro e Escuro com 5 predefinições integradas claras e escuras nas configurações de Aparência.
 - feat: |E-mail| Permitir que cada canal de contingência do Resend seja limitado a domínios específicos do remetente.
 - feat: |E-mail| Permite restringir o saldo inicial às caixas vinculadas e acompanhar a análise. A exclusão da caixa preserva a solicitação e desativa os envios.

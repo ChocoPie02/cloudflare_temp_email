@@ -46,7 +46,8 @@
 
 - [x] 完整的 `Telegram Bot` 支持，以及 `Telegram` 推送，Telegram Bot 小程序
 - [x] 添加 `SMTP proxy server`，支持 `SMTP` 发送邮件，`IMAP` 查看邮件
-- [x] Webhook 支持，消息推送集成
+- [x] Webhook 支持，消息推送集成，支持按邮箱和按用户账户配置
+- [x] 管理员 API 提供 OpenAPI 3.1 文档与 Swagger UI
 - [x] 支持 `CF Turnstile` 人机验证
 - [x] 限流配置，防止滥用
 - [x] **Agent 友好**：内置 [`cf-temp-mail-agent-mail`](../../skills/cf-temp-mail-agent-mail/SKILL.md) skill，AI agent 可直接消费邮箱，详见 [文档](https://temp-mail-docs.awsl.uk/zh/guide/feature/agent-email)
