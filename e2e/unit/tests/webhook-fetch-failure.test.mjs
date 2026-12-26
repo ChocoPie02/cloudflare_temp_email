@@ -29,9 +29,29 @@ const CONSTANTS = {
   WEBHOOK_KV_ADMIN_MAIL_SETTINGS_KEY: 'admin-mail-webhook',
   WEBHOOK_KV_SETTINGS_KEY: 'webhook-settings',
   WEBHOOK_KV_USER_SETTINGS_KEY: 'user-webhook',
+  WEBHOOK_KV_ACCOUNT_SETTINGS_KEY: 'account-webhook',
 };
 
-const common = await loadTsModule('../../../worker/src/common.ts', {
+const testMessages = {
+  InvalidRequestBodyMsg: 'bad request',
+  InvalidWebhookFilterMsg: 'bad filter',
+  WebhookNotAllowedForUserMsg: 'not allowed',
+};
+
+// Real webhook store (KV keys, validation); compileWebhookFilter is resolved
+// lazily because common.ts itself depends on the store.
+let common;
+const webhookStore = await loadTsModule('../../../worker/src/utils/webhook_store.ts', {
+  CONSTANTS,
+  WebhookSettings: class {},
+  compileWebhookFilter: (...args) => common.compileWebhookFilter(...args),
+  getBooleanValue: (v) => v === true || v === 'true',
+  validateOutboundUrl,
+  i18n: { getMessagesbyContext: () => testMessages },
+});
+
+common = await loadTsModule('../../../worker/src/common.ts', {
+  ...webhookStore,
   CONSTANTS,
   formatWebhookBody,
   getBooleanValue: () => true,
@@ -85,6 +105,9 @@ test('sendWebhook rejects a private URL before fetching', async (t) => {
   assert.equal(fetched, false);
 });
 
+// D1 stub for getAddressOwnerId: the address is not bound to any user
+const unboundDb = { prepare: () => ({ bind: () => ({ first: async () => null }) }) };
+
 test('a failed admin delivery does not suppress mailbox delivery', async (t) => {
   const urls = [];
   withFetch(t, async (url) => {
@@ -99,7 +122,7 @@ test('a failed admin delivery does not suppress mailbox delivery', async (t) => 
       return null;
     },
   };
-  const c = { env: { KV: kv, ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' } };
+  const c = { env: { KV: kv, DB: unboundDb, ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' } };
   await common.triggerWebhook(c, 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
   assert.deepEqual(urls, ['https://admin.example.com/hook', 'https://mailbox.example.com/hook']);
 });
@@ -117,14 +140,31 @@ for (const [name, body] of [['missing', undefined], ['array', []]]) {
         return null;
       },
     };
-    const c = { env: { KV: kv, ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' } };
+    const c = { env: { KV: kv, DB: unboundDb, ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' } };
     await common.triggerWebhook(c, 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
     assert.deepEqual(urls, ['https://mailbox.example.com/hook']);
   });
 }
 
+test('an account webhook fires for an address bound to that user', async (t) => {
+  const urls = [];
+  withFetch(t, async (url) => { urls.push(url); return new Response('ok'); });
+  const kv = {
+    get: async (key) => {
+      if (key === `${CONSTANTS.WEBHOOK_KV_USER_SETTINGS_KEY}:mailbox@example.com`) return settingsFor('https://mailbox.example.com/hook');
+      if (key === `${CONSTANTS.WEBHOOK_KV_ACCOUNT_SETTINGS_KEY}:7`) return settingsFor('https://account.example.com/hook');
+      return null;
+    },
+  };
+  const boundDb = { prepare: () => ({ bind: (address) => ({ first: async () => (address === 'mailbox@example.com' ? 7 : null) }) }) };
+  const c = { env: { KV: kv, DB: boundDb, ENABLE_WEBHOOK: 'true', FRONTEND_URL: 'https://mail.example.com' } };
+  await common.triggerWebhook(c, 'mailbox@example.com', { rawEmail: 'raw' }, undefined);
+  assert.deepEqual(urls, ['https://mailbox.example.com/hook', 'https://account.example.com/hook']);
+});
+
 // Save handlers: a legacy blocked URL can be turned off, re-enabling is rejected.
 const handlerMocks = {
+  ...webhookStore,
   CONSTANTS,
   WebhookSettings: class {},
   sendWebhook: common.sendWebhook,
@@ -133,11 +173,7 @@ const handlerMocks = {
   resolveRawEmail: async () => '',
   getWebhookAttachments: async () => [],
   validateOutboundUrl,
-  i18n: { getMessagesbyContext: () => ({
-    InvalidRequestBodyMsg: 'bad request',
-    InvalidWebhookFilterMsg: 'bad filter',
-    WebhookNotAllowedForUserMsg: 'not allowed',
-  }) },
+  i18n: { getMessagesbyContext: () => testMessages },
 };
 const adminApi = (await loadTsModule('../../../worker/src/admin_api/mail_webhook_settings.ts', handlerMocks)).default;
 const mailboxApi = (await loadTsModule('../../../worker/src/mails_api/webhook_settings.ts', handlerMocks)).default;

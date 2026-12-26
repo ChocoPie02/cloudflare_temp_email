@@ -137,6 +137,10 @@ const loadCommonModule = async ({ unbindTelegramByAddress = async () => true, ge
     formatWebhookBody: () => '',
     getWebhookAttachments: async () => [],
     compileFilter: () => () => true,
+    deleteAddressWebhook: async () => {},
+    getAddressWebhook: async () => null,
+    getAccountWebhook: async () => null,
+    getAddressOwnerId: async () => null,
   });
 };
 
@@ -376,6 +380,7 @@ test('shared-auth, single-address user APIs, and transferAddress respect ENABLE_
     handleListQuery: common.handleListQuery,
     hideObjectFields: common.hideObjectFields,
     isAddressExpired,
+    deleteAddressWebhook: async () => {},
   });
   const sentCalls = [];
   const userSendMailApi = (await loadTsModule('../../../worker/src/user_api/user_send_mail_api.ts', {
