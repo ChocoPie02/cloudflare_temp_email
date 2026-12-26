@@ -19,6 +19,7 @@
 
 ### 新機能
 
+- feat: |Actions| 新しい `FRONTEND_WORKER_NAME` secret により、`Deploy Frontend` が Cloudflare Pages ではなく既存の静的アセット Worker にフロントエンドをデプロイできるようになりました。
 - feat: |Actions| `main` へのプッシュごとに Worker とフロントエンドを自動デプロイします（ドキュメント・テスト・Markdown だけの変更は対象外）。
 - feat: |Webhook| アカウントに紐付く全アドレスで動作するユーザー単位のアカウント Webhook を追加しました。ユーザーセンターまたは `/user_api/webhook/*` で設定できます。
 - feat: |Webhook| アドレス作成（`/admin/new_address`、`/api/new_address`）とユーザー作成（`/admin/users`）で任意の `webhook` を受け付け、任意のアドレス／ユーザーの Webhook を取得・保存・削除する管理者 API を追加しました。
@@ -41,6 +42,7 @@
 
 ### バグ修正
 
+- fix: |アドレス| ログイン中のアドレス作成でロールのアドレス数上限が適用されるようになりました（以前は全体の上限が使われていました）。
 - fix: |API| リクエスト本文の JSON 形式が不正な場合に HTTP 400 を返すよう修正。
 - fix: |i18n| ブラウザーの言語判定は変更せず、言語メニューの先頭に簡体字中国語、2 番目に英語を表示。
 - fix: |Telegram| ボットのブロック時とブロック解除時に、ユーザーに返信せずに状態変更を受け付け、Webhook のエラーと再送を防ぐようにしました。

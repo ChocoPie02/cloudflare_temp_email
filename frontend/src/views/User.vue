@@ -53,7 +53,7 @@ const activeUserTab = computed({
     <div v-if="showUserSystem">
         <UserBar />
         <DashboardLayout v-if="userSettings.user_email" v-model="activeUserTab" :items="dashboardItems"
-            :title="t('userCenter')" :subtitle="userSettings.user_email" :sections-label="t('sections')">
+            :title="t('userCenter')" :sections-label="t('sections')">
             <AddressMangement v-if="activeUserTab === 'address_management'" />
             <UserMailBox v-if="activeUserTab === 'user_mail_box_tab'" />
             <UserSendBox v-if="openSettings.enableSendMail && activeUserTab === 'user_sendbox'" mode="sendbox" />

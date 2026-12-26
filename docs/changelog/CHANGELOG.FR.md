@@ -19,6 +19,7 @@
 
 ### Fonctionnalités
 
+- feat: |Actions| `Deploy Frontend` peut déployer le frontend sur un Worker d’assets statiques existant avec le nouveau secret `FRONTEND_WORKER_NAME`, au lieu de Cloudflare Pages.
 - feat: |Actions| Déploiement automatique du Worker et du frontend à chaque push sur `main` (les pushes ne touchant que la doc, les tests ou du Markdown sont ignorés).
 - feat: |Webhook| Ajout d’un webhook de compte par utilisateur, déclenché pour toutes les adresses liées au compte et configurable dans l’Espace utilisateur ou via `/user_api/webhook/*`.
 - feat: |Webhook| Un `webhook` facultatif est accepté à la création d’une adresse (`/admin/new_address`, `/api/new_address`) ou d’un utilisateur (`/admin/users`), et de nouvelles routes admin lisent, enregistrent et suppriment le webhook de toute adresse ou de tout utilisateur.
@@ -41,6 +42,7 @@
 
 ### Corrections des bugs
 
+- fix: |Adresse| La création d’une adresse en étant connecté applique désormais la limite d’adresses du rôle au lieu de la limite globale.
 - fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé.
 - fix: |i18n| Afficher le chinois simplifié en premier et l’anglais en deuxième dans les menus de langue sans modifier la détection de la langue du navigateur.
 - fix: |Telegram| Lors du blocage ou du déblocage du bot, le changement de statut est confirmé sans envoyer de message à l’utilisateur afin d’éviter les erreurs et les nouvelles tentatives de livraison du webhook.

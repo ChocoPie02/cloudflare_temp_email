@@ -175,6 +175,12 @@ const checkoutUserRolePayload = async (
 app.use('/api/*', async (c, next) => {
 	if (c.req.path.startsWith("/api/new_address")) {
 		await checkUserPayload(c);
+		// the role decides the address count limit of a logged-in user
+		const userPayload = c.get("userPayload");
+		if (userPayload) {
+			const response = await checkoutUserRolePayload(c, userPayload.user_id);
+			if (response) return response;
+		}
 		await next();
 		return;
 	}

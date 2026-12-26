@@ -50,6 +50,7 @@ The `worker.dev` domain is inaccessible in China, please use a custom domain
    | `FRONTEND_ENV`     | ملف تشكيلة الجبهة الذي استخدمه `Deploy Frontend` سير العمل، عُلم المحتوى من `frontend/.env.example` وتعديله وفقاً [الخصومات](/ar/guide/frontend-vars) |
    | `FRONTEND_NAME`    | اسم المشروع الذي صنعته Cloudflare Pagesيمكن خلقه عن طريق [UI](https://temp-mail-docs.awsl.uk/en/guide/ui/pages.html) أو [خط القيادة](https://temp-mail-docs.awsl.uk/en/guide/cli/pages.html) |
    | `FRONTEND_BRANCH`  | يمكن ترك الفرع الخاص بنشر الصفحات غير مقيد وغير مقيد إلى `production`                                                                                      |
+   | `FRONTEND_WORKER_NAME` | (اختياري) اسم Worker موجود في Cloudflare يقدّم الواجهة كأصول ثابتة. عند ضبطه، يبني `Deploy Frontend` باستخدام `FRONTEND_ENV` وينشر `dist/` إلى هذا الـ Worker عبر `wrangler deploy` بدلًا من Pages، ولا حاجة إلى `FRONTEND_NAME`. تبقى النطاقات المخصصة المرتبطة بالـ Worker كما هي |
    | `PAGE_TOML`        | (اختياري) لا يستخدم إلا من قبل `Deploy Frontend with page function` طلب عند استخدام مهام الصفحات لتقديم الطلبات المساندة، يرجى نسخ محتوياتها. `pages/wrangler.toml` وتعديل `service` هذا التدفق يبني واجهة في الصفحة ويستخدم الطلبات ذات المصدر لذا لا تقرأ `FRONTEND_ENV` |
    | `TG_FRONTEND_NAME` | اسم المشروع الذي صنعته Cloudflare Pagesمثل `FRONTEND_NAME`إملأ هذا إذا كنت بحاجة Telegram Mini App الوظيفة                                  |
 

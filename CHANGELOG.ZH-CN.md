@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |Actions| `Deploy Frontend` 支持通过新的 `FRONTEND_WORKER_NAME` secret 将前端部署到现有的静态资源 Worker，而不是 Cloudflare Pages。
 - feat: |Actions| 每次推送到 `main` 时自动部署 Worker 和前端（只修改文档、测试或 Markdown 的推送不触发）。
 - feat: |Webhook| 新增按用户的账户 Webhook，绑定到该账户的所有邮箱收信时都会触发，可在用户中心或通过 `/user_api/webhook/*` 配置。
 - feat: |Webhook| 创建邮箱（`/admin/new_address`、`/api/new_address`）或用户（`/admin/users`）时可直接传入 `webhook`，并新增管理员接口读取、保存、删除任意邮箱或用户的 Webhook。
@@ -41,6 +42,7 @@
 
 ### 问题修复
 
+- fix: |地址| 登录用户创建地址时现在会使用角色的地址数量限制，之前错误地使用了全局限制。
 - fix: |API| 请求体 JSON 格式错误时返回 HTTP 400。
 - fix: |i18n| 语言菜单将简体中文排在第一位、英语排在第二位，浏览器语言识别保持不变。
 - fix: |Telegram| 用户拉黑或解除拉黑机器人时，直接确认状态更新，不再向用户发送提示，避免 Webhook 报错和重复投递。

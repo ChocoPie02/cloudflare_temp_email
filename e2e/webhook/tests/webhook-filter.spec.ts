@@ -19,6 +19,10 @@ const adminLabels: Record<string, { mails: string; webhook: string; condition: s
 async function openAdminWebhook(page: Page, locale = 'zh') {
   const { mails, webhook } = adminLabels[locale];
   await page.goto(`${FRONTEND_URL}/${locale}/admin`);
+  // On narrow screens the dashboard sections live in a drawer.
+  await page.locator('.dashboard-sider, .dashboard-main__sections').first().waitFor();
+  const sections = page.locator('.dashboard-main__sections');
+  if (await sections.isVisible()) await sections.click();
   await page.getByText(mails, { exact: true }).click();
   await page.getByText(webhook, { exact: true }).click();
 }

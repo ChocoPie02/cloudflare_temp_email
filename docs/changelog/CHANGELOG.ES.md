@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- feat: |Actions| `Deploy Frontend` puede desplegar el frontend en un Worker de recursos estáticos existente con el nuevo secret `FRONTEND_WORKER_NAME`, en lugar de Cloudflare Pages.
 - feat: |Actions| Despliega el Worker y el frontend automáticamente con cada push a `main` (se omiten los pushes que solo cambian documentación, tests o Markdown).
 - feat: |Webhook| Añade un webhook de cuenta por usuario que se dispara para todas las direcciones vinculadas a la cuenta, configurable en el Centro de usuario y mediante `/user_api/webhook/*`.
 - feat: |Webhook| Acepta un `webhook` opcional al crear una dirección (`/admin/new_address`, `/api/new_address`) o un usuario (`/admin/users`), y añade rutas de administración para leer, guardar y eliminar el webhook de cualquier dirección o usuario.
@@ -41,6 +42,7 @@
 
 ### Correcciones de errores
 
+- fix: |Dirección| Al crear una dirección con sesión iniciada ahora se aplica el límite de direcciones del rol; antes se usaba el límite global.
 - fix: |API| Devolver HTTP 400 si el cuerpo de la solicitud contiene JSON no válido.
 - fix: |i18n| Mostrar primero el chino simplificado y después el inglés en los menús de idiomas sin cambiar la detección del idioma del navegador.
 - fix: |Telegram| Al bloquear o desbloquear el bot, se confirma el cambio de estado sin enviar mensajes al usuario para evitar errores y reintentos del webhook.

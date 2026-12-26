@@ -50,6 +50,7 @@
    | `FRONTEND_ENV`     | `Deploy Frontend` workflow 使用的前端配置檔案，請複製 `frontend/.env.example` 的內容，並參考 [前端變數說明](/zh-Hant/guide/frontend-vars) 修改 |
    | `FRONTEND_NAME`    | 你在 Cloudflare Pages 建立的專案名稱，可透過 [使用者介面](../ui/pages) 或 [命令列](../cli/pages) 建立 |
    | `FRONTEND_BRANCH`  | (可選) pages 部署的分支，可不配置，預設 `production`                                                                                                                                      |
+   | `FRONTEND_WORKER_NAME` | (可選) 以靜態資源方式提供前端的現有 Cloudflare Worker 名稱。設定後，`Deploy Frontend` 會使用 `FRONTEND_ENV` 建置，並透過 `wrangler deploy` 將 `dist/` 部署到該 Worker 而非 Pages，此時不需要 `FRONTEND_NAME`。Worker 上已綁定的自訂網域會保留 |
    | `PAGE_TOML`        | (可選) 僅供 `Deploy Frontend with page function` workflow 使用。透過 page functions 轉發後端請求時需要配置，請複製 `pages/wrangler.toml` 的內容，並根據實際情況修改 `service` 欄位為你的 worker 後端名稱。這個 workflow 會以 Pages 模式構建前端並走同域請求，因此不會讀取 `FRONTEND_ENV` |
    | `TG_FRONTEND_NAME` | (可選) 你在 Cloudflare Pages 建立的專案名稱，同 `FRONTEND_NAME`，如果需要 Telegram Mini App 功能，請填寫                                                                                  |
 

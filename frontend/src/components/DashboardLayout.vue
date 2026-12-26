@@ -74,7 +74,8 @@ const select = (key: string) => {
 </script>
 
 <template>
-  <div class="dashboard" :class="{ 'dashboard--mobile': isMobile, 'dashboard--collapsed': collapsed && !isMobile }">
+  <div class="dashboard-layout"
+    :class="{ 'dashboard-layout--mobile': isMobile, 'dashboard-layout--collapsed': collapsed && !isMobile }">
     <aside v-if="!isMobile" class="dashboard-sider" aria-label="Sections">
       <div class="dashboard-sider__head">
         <div v-if="!collapsed" class="dashboard-sider__titles">
@@ -136,7 +137,7 @@ const select = (key: string) => {
 </template>
 
 <style scoped>
-.dashboard {
+.dashboard-layout {
   display: grid;
   grid-template-columns: var(--dashboard-sidebar-width, 248px) minmax(0, 1fr);
   gap: 20px;
@@ -145,13 +146,13 @@ const select = (key: string) => {
   text-align: start;
 }
 
-.dashboard--collapsed {
+.dashboard-layout--collapsed {
   grid-template-columns: 72px minmax(0, 1fr);
 }
 
-.dashboard--mobile {
+.dashboard-layout--mobile {
   grid-template-columns: minmax(0, 1fr);
-  padding: 12px 12px 24px;
+  padding: 8px 0 24px;
   gap: 12px;
 }
 
@@ -177,7 +178,7 @@ const select = (key: string) => {
   border-bottom: 1px solid var(--border);
 }
 
-.dashboard--collapsed .dashboard-sider__head {
+.dashboard-layout--collapsed .dashboard-sider__head {
   justify-content: center;
 }
 
@@ -265,16 +266,21 @@ const select = (key: string) => {
   box-shadow: var(--shadow-card);
 }
 
-.dashboard--mobile .dashboard-main__head {
+.dashboard-layout--mobile .dashboard-main__head {
   flex-wrap: wrap;
 }
 
-.dashboard--mobile .dashboard-main__title {
+.dashboard-layout--mobile .dashboard-main__title {
   font-size: 17px;
 }
 
-.dashboard--mobile .dashboard-main__body {
-  padding: 10px;
+/* on narrow screens each section brings its own cards, so drop the frame */
+.dashboard-layout--mobile .dashboard-main__body {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 :deep(.dashboard-menu-link) {

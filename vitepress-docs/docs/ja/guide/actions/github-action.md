@@ -50,6 +50,7 @@
    | `FRONTEND_ENV`     | `Deploy Frontend`ワークフローで使用されるフロントエンド設定ファイル。`frontend/.env.example`の内容をコピーし、[フロントエンド変数](/ja/guide/frontend-vars)に従って変更してください。 |
    | `FRONTEND_NAME`    | Cloudflare Pagesで作成したプロジェクト名は、[UI](https://temp-mail-docs.awsl.uk/ja/guide/ui/pages.html)または[コマンドライン](https://temp-mail-docs.awsl.uk/ja/guide/cli/pages.html)を通じて作成できます。 |
    | `FRONTEND_BRANCH`  | (オプション)ページデプロイ用ブランチで、設定をしなくてもよい。デフォルトは`production`です。                                                                                      |
+   | `FRONTEND_WORKER_NAME` | (オプション) フロントエンドを静的アセットとして配信する既存の Cloudflare Worker の名前。設定すると、`Deploy Frontend` は `FRONTEND_ENV` でビルドし、Pages ではなく `wrangler deploy` で `dist/` をこの Worker にデプロイします。この場合 `FRONTEND_NAME` は不要です。Worker に設定済みのカスタムドメインはそのまま残ります |
    | `PAGE_TOML`        | (オプション) `Deploy Frontend with page function`ワークフローでのみ使用されます。バックエンドのリクエストを転送するためにページ機能を使用する場合に必要です。`pages/wrangler.toml`から内容をコピーし、`service`フィールドを実際の状況に応じてWorker バックエンド名に変更してください。このワークフローではPagesモードでフロントエンドを構築し、同じオリジンリクエストを使用するため、`FRONTEND_ENV`を読み取りません。 |
    | `TG_FRONTEND_NAME` | （オプション）Cloudflare Pagesで作成したプロジェクト名。これは`FRONTEND_NAME`と同じです。Telegram Mini Appの機能が必要な場合はこれを入力してください。                                  |
 
