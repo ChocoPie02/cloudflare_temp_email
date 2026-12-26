@@ -960,6 +960,7 @@ export const frMessages = {
   "views.User.groupMail": "Courrier",
   "views.User.groupAccount": "Compte",
   "views.User.webhook": "Webhook",
+  "views.User.apiDocs": "Documentation API",
   "views.user.AccountWebhook.title": "Webhook du compte",
   "views.user.AccountWebhook.description": "Un webhook pour tout votre compte. Il est appelé pour chaque e-mail reçu par une adresse liée à ce compte, en plus du webhook propre à l’adresse.",
   "views.admin.Account.webhook": "Webhook",

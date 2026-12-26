@@ -15,13 +15,21 @@ jobs:
       pull-requests: write
       contents: read
     name: Run pr agent on every pull request, respond to user comments
+    env:
+      # forks without an OpenAI key skip the review instead of failing
+      HAS_OPENAI_KEY: ${{ secrets.OPENAI_KEY != '' }}
     steps:
+      - name: Skip without OPENAI_KEY
+        if: env.HAS_OPENAI_KEY != 'true'
+        run: echo "::notice::OPENAI_KEY secret is not set, skipping the PR Agent review."
       - name: PR Agent action step
         id: pragent
+        if: env.HAS_OPENAI_KEY == 'true'
         uses: qodo-ai/pr-agent@main
         env:
           PR_REVIEWER.REQUIRE_TESTS_REVIEW: "false"
           OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_KEY }}
           OPENAI_API_BASE: ${{ secrets.OPENAI_API_BASE }}
           CONFIG.MODEL: "openai/responses/gpt-6-luna"
           CONFIG.MODEL_TURBO: "openai/responses/gpt-6-luna"

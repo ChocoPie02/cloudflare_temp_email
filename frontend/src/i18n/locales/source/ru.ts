@@ -960,6 +960,7 @@ export const ruMessages = {
   "views.User.groupMail": "Почта",
   "views.User.groupAccount": "Аккаунт",
   "views.User.webhook": "Вебхук",
+  "views.User.apiDocs": "Документация API",
   "views.user.AccountWebhook.title": "Вебхук аккаунта",
   "views.user.AccountWebhook.description": "Один вебхук на весь аккаунт. Он вызывается для каждого письма, полученного любым адресом, привязанным к аккаунту, в дополнение к вебхуку самого адреса.",
   "views.admin.Account.webhook": "Вебхук",

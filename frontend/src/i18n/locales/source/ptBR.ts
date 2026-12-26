@@ -960,6 +960,7 @@ export const ptBRMessages = {
   "views.User.groupMail": "E-mail",
   "views.User.groupAccount": "Conta",
   "views.User.webhook": "Webhook",
+  "views.User.apiDocs": "Documentação da API",
   "views.user.AccountWebhook.title": "Webhook da conta",
   "views.user.AccountWebhook.description": "Um webhook para toda a sua conta. Ele é chamado para cada e-mail recebido por qualquer endereço vinculado a esta conta, além do webhook do próprio endereço.",
   "views.admin.Account.webhook": "Webhook",

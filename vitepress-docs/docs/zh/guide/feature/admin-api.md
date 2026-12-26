@@ -16,7 +16,7 @@
 
 ## Swagger UI
 
-打开 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系统 → API 文档**）。页面会从 Worker 加载 `/open_api/openapi.json`。它使用与前端相同的 Worker（`VITE_API_BASE`，或运行时配置中的 `API_BASE`），因此前端与 Worker 不在同一域名时也能直接使用。若要加载其他 Worker，在顶部输入框填写其地址，或打开 `/api-docs/?api=https://<你的 worker>`。
+打开 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系统 → API 文档**，或 **用户中心 → API 文档**）。页面会从 Worker 加载 `/open_api/openapi.json`。它使用与前端相同的 Worker（`VITE_API_BASE`，或运行时配置中的 `API_BASE`），因此前端与 Worker 不在同一域名时也能直接使用。若要加载其他 Worker，在顶部输入框填写其地址，或打开 `/api-docs/?api=https://<你的 worker>`。
 
 页面按 API 分为多个标签页：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）和 **Public API**（`/open_api/*`）。每个标签页的 **Authorize** 对话框只列出其接口需要的凭证，并会自动填入你在站点上的会话（当前地址、用户登录、管理员密码），因此可以直接使用 **Try it out**。只有以管理员身份登录时（管理员密码，或角色为 `ADMIN_USER_ROLE` 的用户）才会显示 Admin 和 Public 标签页。这只是在页面中隐藏，OpenAPI 文档本身仍然公开。
 

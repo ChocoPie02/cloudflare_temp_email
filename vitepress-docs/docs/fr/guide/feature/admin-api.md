@@ -16,7 +16,7 @@ Envoyez le mot de passe administrateur dans l’en-tête `x-admin-auth` pour cha
 
 ## Swagger UI
 
-Ouvrez `https://<votre-frontend>/api-docs/` (ou **Console d’administration → Système → Documentation API**). La page charge `/open_api/openapi.json` depuis le worker. Elle utilise le même worker que le frontend (`VITE_API_BASE` ou `API_BASE` dans la configuration d’exécution), elle fonctionne donc aussi si le frontend et le worker sont sur des domaines différents. Pour charger un autre worker, saisissez son URL en haut ou ouvrez `/api-docs/?api=https://<votre-worker>`.
+Ouvrez `https://<votre-frontend>/api-docs/` (ou **Console d’administration → Système → Documentation API** ou **Espace utilisateur → Documentation API**). La page charge `/open_api/openapi.json` depuis le worker. Elle utilise le même worker que le frontend (`VITE_API_BASE` ou `API_BASE` dans la configuration d’exécution), elle fonctionne donc aussi si le frontend et le worker sont sur des domaines différents. Pour charger un autre worker, saisissez son URL en haut ou ouvrez `/api-docs/?api=https://<votre-worker>`.
 
 La page a un onglet par API : **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) et **Public API** (`/open_api/*`). La boîte **Authorize** de chaque onglet ne liste que les identifiants lus par ses routes, et ils sont remplis depuis votre session sur le site (adresse actuelle, connexion utilisateur, mot de passe admin), donc **Try it out** fonctionne tout de suite. Les onglets Admin et Public ne s’affichent que si vous êtes connecté en admin (mot de passe admin, ou un utilisateur dont le rôle est `ADMIN_USER_ROLE`). Ils sont seulement masqués dans la page : le document OpenAPI reste public.
 

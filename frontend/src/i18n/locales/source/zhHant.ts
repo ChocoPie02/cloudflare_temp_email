@@ -960,6 +960,7 @@ export const zhHantMessages = {
   "views.User.groupMail": "郵件",
   "views.User.groupAccount": "帳戶",
   "views.User.webhook": "Webhook",
+  "views.User.apiDocs": "API 文件",
   "views.user.AccountWebhook.title": "帳戶 Webhook",
   "views.user.AccountWebhook.description": "整個帳戶共用一個 Webhook：綁定到此帳戶的任一信箱收到郵件時都會呼叫，與信箱本身的 Webhook 互不影響。",
   "views.admin.Account.webhook": "Webhook",

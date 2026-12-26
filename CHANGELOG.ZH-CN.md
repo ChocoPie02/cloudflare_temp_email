@@ -19,7 +19,7 @@
 
 ### 新功能
 
-- feat: |API| `/api-docs/` 的 Swagger UI 按 API 分为标签页（Mailbox、User、Admin、Public），每个标签页只列出其接口需要的凭证，并自动填入站点会话；Admin 和 Public 标签页仅对管理员显示。OpenAPI 文档现已覆盖所有邮箱、用户和公开接口。
+- feat: |API| `/api-docs/` 的 Swagger UI 按 API 分为标签页（Mailbox、User、Admin、Public），每个标签页只列出其接口需要的凭证，并自动填入站点会话；Admin 和 Public 标签页仅对管理员显示。OpenAPI 文档现已覆盖所有邮箱、用户和公开接口。用户中心新增 **API 文档** 入口。
 - feat: |Actions| `Deploy Frontend` 支持通过新的 `FRONTEND_WORKER_NAME` secret 将前端部署到现有的静态资源 Worker，而不是 Cloudflare Pages。
 - feat: |Actions| 每次推送到 `main` 时自动部署 Worker 和前端（只修改文档、测试或 Markdown 的推送不触发）。
 - feat: |Webhook| 新增按用户的账户 Webhook，绑定到该账户的所有邮箱收信时都会触发，可在用户中心或通过 `/user_api/webhook/*` 配置。
