@@ -152,7 +152,15 @@
         var paths = {}, tags = {}, schemes = {};
         Object.keys(spec.paths).forEach(function (path) {
           if (!tab.prefixes.some(function (prefix) { return path.indexOf(prefix) === 0; })) return;
-          paths[path] = spec.paths[path];
+          // routes marked x-docs-admin-only (sign-up) are only listed for admins
+          var operations = {};
+          Object.keys(spec.paths[path]).forEach(function (method) {
+            var operation = spec.paths[path][method];
+            if (operation && operation['x-docs-admin-only'] && !state.isAdmin) return;
+            operations[method] = operation;
+          });
+          if (!Object.keys(operations).length) return;
+          paths[path] = operations;
           Object.keys(paths[path]).forEach(function (method) {
             var operation = paths[path][method];
             (operation.tags || []).forEach(function (tag) { tags[tag] = true; });

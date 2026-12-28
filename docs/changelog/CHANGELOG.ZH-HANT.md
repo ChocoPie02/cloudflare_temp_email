@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- feat: |API| Swagger UI 僅對管理員顯示註冊介面（`/user_api/verify_code`、`/user_api/register`）。
 - feat: |API| `/api-docs/` 的 Swagger UI 依 API 分為分頁（Mailbox、User、Admin、Public），每個分頁只列出其介面需要的憑證，並自動填入網站工作階段；Admin 與 Public 分頁僅對管理員顯示。OpenAPI 文件現已涵蓋所有信箱、使用者與公開介面。使用者中心新增 **API 文件** 入口。
 - feat: |Actions| `Deploy Frontend` 支援透過新的 `FRONTEND_WORKER_NAME` secret 將前端部署到現有的靜態資源 Worker，而非 Cloudflare Pages。
 - feat: |Actions| 每次推送到 `main` 時自動部署 Worker 與前端（只修改文件、測試或 Markdown 的推送不觸發）。

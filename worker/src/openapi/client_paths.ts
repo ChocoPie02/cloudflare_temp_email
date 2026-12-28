@@ -23,6 +23,8 @@ const turnstile = { cf_token: { type: 'string', description: 'Turnstile token, w
 const HASHED = 'Send the SHA-256 hex digest of the password, not the password itself '
     + '(the web app hashes it before sending). Shell: `printf %s \'my password\' | sha256sum`.';
 const hashedPassword = { type: 'string', description: 'SHA-256 hex of the password.', example: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8' };
+// account sign-up routes: the Swagger UI page only lists them for admins
+const ADMIN_DOCS_ONLY = { 'x-docs-admin-only': true };
 const status = ok({ type: 'object', properties: { status: { type: 'string', example: 'ok' } } });
 
 export const clientTags = [
@@ -351,12 +353,14 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/user_api/verify_code': {
         post: op('User · Account', 'Mail a registration code', {
+            ...ADMIN_DOCS_ONLY,
             requestBody: body({ type: 'object', required: ['email'], properties: { email: { type: 'string' }, ...turnstile } }),
             responses: ok({ type: 'object', properties: { success: { type: 'boolean' }, expirationTtl: { type: 'integer', example: 300 } } }),
         }, PUBLIC),
     },
     '/user_api/register': {
         post: op('User · Account', 'Register a user', {
+            ...ADMIN_DOCS_ONLY,
             description: HASHED,
             requestBody: body({
                 type: 'object', required: ['email', 'password'],

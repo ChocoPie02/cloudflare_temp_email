@@ -6904,6 +6904,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "x-docs-admin-only": true,
         "requestBody": {
           "required": true,
           "content": {
@@ -6956,6 +6957,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "x-docs-admin-only": true,
         "description": "Send the SHA-256 hex digest of the password, not the password itself (the web app hashes it before sending). Shell: `printf %s 'my password' | sha256sum`.",
         "requestBody": {
           "required": true,
