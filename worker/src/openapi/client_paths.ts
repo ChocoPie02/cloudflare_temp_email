@@ -19,6 +19,10 @@ const USER_ROLE: string[][] = [['UserToken'], ['UserToken', 'UserAccessToken']];
 
 const mailId = pathParam('mail_id', 'Mail id (see GET /api/mails).');
 const turnstile = { cf_token: { type: 'string', description: 'Turnstile token, when Turnstile is enabled.' } };
+// the frontend hashes passwords before sending them; API clients must do the same
+const HASHED = 'Send the SHA-256 hex digest of the password, not the password itself '
+    + '(the web app hashes it before sending). Shell: `printf %s \'my password\' | sha256sum`.';
+const hashedPassword = { type: 'string', description: 'SHA-256 hex of the password.', example: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8' };
 const status = ok({ type: 'object', properties: { status: { type: 'string', example: 'ok' } } });
 
 export const clientTags = [
@@ -144,9 +148,10 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/api/address_login': {
         post: op('Mailbox · Address', 'Log in with address and password, returns the address JWT', {
+            description: HASHED,
             requestBody: body({
                 type: 'object', required: ['email', 'password'],
-                properties: { email: { type: 'string' }, password: { type: 'string', description: 'SHA-256 hex of the password.' }, ...turnstile },
+                properties: { email: { type: 'string' }, password: hashedPassword, ...turnstile },
             }),
             responses: ok({ type: 'object', properties: { jwt: { type: 'string' }, address: { type: 'string' } } }),
         }, PUBLIC),
@@ -156,7 +161,7 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/api/address_change_password': {
         post: op('Mailbox · Address', 'Change the address password', {
-            requestBody: body({ type: 'object', required: ['new_password'], properties: { new_password: { type: 'string', description: 'SHA-256 hex.' } } }),
+            requestBody: body({ type: 'object', required: ['new_password'], properties: { new_password: hashedPassword } }),
         }, MAILBOX),
     },
     '/api/delete_address': {
@@ -352,10 +357,11 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/user_api/register': {
         post: op('User · Account', 'Register a user', {
+            description: HASHED,
             requestBody: body({
                 type: 'object', required: ['email', 'password'],
                 properties: {
-                    email: { type: 'string' }, password: { type: 'string', description: 'SHA-256 hex.' },
+                    email: { type: 'string' }, password: hashedPassword,
                     code: { type: 'string', description: 'Code from /user_api/verify_code, when mail verification is on.' }, ...turnstile,
                 },
             }),
@@ -363,9 +369,10 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/user_api/login': {
         post: op('User · Account', 'Log in, returns the user JWT for x-user-token', {
+            description: HASHED,
             requestBody: body({
                 type: 'object', required: ['email', 'password'],
-                properties: { email: { type: 'string' }, password: { type: 'string', description: 'SHA-256 hex.' }, ...turnstile },
+                properties: { email: { type: 'string' }, password: hashedPassword, ...turnstile },
             }),
             responses: ok(ref('Jwt')),
         }, PUBLIC),
@@ -509,12 +516,12 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/open_api/site_login': {
         post: op('Public', 'Check the global site password (PASSWORDS)', {
-            requestBody: body({ type: 'object', required: ['password'], properties: { password: { type: 'string' }, ...turnstile } }),
+            requestBody: body({ type: 'object', required: ['password'], properties: { password: hashedPassword, ...turnstile } }),
         }, PUBLIC),
     },
     '/open_api/admin_login': {
         post: op('Public', 'Check an admin password', {
-            requestBody: body({ type: 'object', required: ['password'], properties: { password: { type: 'string', description: 'SHA-256 hex.' }, ...turnstile } }),
+            requestBody: body({ type: 'object', required: ['password'], properties: { password: hashedPassword, ...turnstile } }),
         }, PUBLIC),
     },
     '/open_api/credential_login': {

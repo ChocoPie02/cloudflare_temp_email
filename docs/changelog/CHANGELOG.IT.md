@@ -43,6 +43,8 @@
 
 ### Correzioni di bug
 
+- docs: |API| Il documento OpenAPI indica, con un esempio, che le route di accesso e registrazione ricevono lo SHA-256 hex della password, così i client API non ricevono più 400 "email o password non validi".
+- fix: |CI| Se il deploy del backend fallisce, il workflow mostra ora le righe di errore di wrangler (senza le variabili) invece del solo codice di uscita.
 - fix: |API| La pagina Swagger UI su `/api-docs/` usa ora l’URL del worker del frontend (`VITE_API_BASE` o `API_BASE` a runtime) invece del dominio del frontend, e si carica senza `?api=` quando sono su domini diversi.
 - fix: |Indirizzo| La creazione di un indirizzo da utente autenticato ora applica il limite di indirizzi del ruolo invece di quello globale.
 - fix: |API| Restituire HTTP 400 se il corpo della richiesta contiene JSON non valido.
