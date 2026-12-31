@@ -19,6 +19,7 @@
 
 ### 新機能
 
+- docs: |API| Swagger UI と Admin API ガイドに、メール id なしで受信箱を読む方法（アドレス JWT、ユーザートークン、管理者パスワード）を記載しました。
 - feat: |API| Swagger UI は登録用ルート（`/user_api/verify_code`、`/user_api/register`）を管理者にのみ表示します。
 - feat: |API| `/api-docs/` の Swagger UI を API ごとのタブ（Mailbox、User、Admin、Public）に分け、各タブにはそのルートが使う認証情報だけを表示し、サイトのセッションから自動入力します。Admin と Public のタブは管理者にのみ表示されます。OpenAPI ドキュメントはメールボックス・ユーザー・公開ルートをすべて網羅しました。ユーザーセンターに **API ドキュメント** へのリンクを追加しました。
 - feat: |Actions| 新しい `FRONTEND_WORKER_NAME` secret により、`Deploy Frontend` が Cloudflare Pages ではなく既存の静的アセット Worker にフロントエンドをデプロイできるようになりました。

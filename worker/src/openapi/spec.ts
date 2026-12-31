@@ -284,7 +284,8 @@ const paths: Record<string, Record<string, Operation>> = {
     // ---------------- Admin: mails ----------------
     '/admin/mails': {
         get: op('Admin · Mails', 'List received mails', {
-            parameters: [...paging, queryParam('address', 'Only mails of this address.')],
+            description: 'Add `?address=name@example.com` for the inbox of one address (any address, newest first). Mails are raw MIME (`raw`).',
+            parameters: [...paging, queryParam('address', 'Only mails of this address, e.g. name@example.com.')],
             responses: ok(list('Mail')),
         }),
     },

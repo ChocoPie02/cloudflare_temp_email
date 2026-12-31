@@ -40,7 +40,8 @@
       "description": "The address behind the `Authorization: Bearer <address JWT>` header."
     },
     {
-      "name": "Mailbox · Mails"
+      "name": "Mailbox · Mails",
+      "description": "Read the inbox: start with `GET /api/parsed_mails`, no mail id needed."
     },
     {
       "name": "Mailbox · Send"
@@ -1808,6 +1809,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "description": "Add `?address=name@example.com` for the inbox of one address (any address, newest first). Mails are raw MIME (`raw`).",
         "parameters": [
           {
             "name": "limit",
@@ -1836,7 +1838,7 @@
             "name": "address",
             "in": "query",
             "required": false,
-            "description": "Only mails of this address.",
+            "description": "Only mails of this address, e.g. name@example.com.",
             "schema": {
               "type": "string"
             }
@@ -5055,6 +5057,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "description": "Same list as `GET /api/parsed_mails`, but each mail is the raw MIME source in `raw`. The address comes from the address JWT, so no address or mail id is needed. `GET /api/parsed_mails?limit=20&offset=0` returns the newest mails first, already parsed (sender, subject, text, html, attachments); `limit=1` gives the latest mail. Each item has an `id`: pass it to `GET /api/parsed_mail/{mail_id}` to read that mail again. For another address, authorize with its own JWT (see `POST /api/address_login` or `GET /user_api/bind_address_jwt/{address_id}`).",
         "parameters": [
           {
             "name": "limit",
@@ -5121,6 +5124,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "description": "`mail_id` is the `id` of an item of `GET /api/mails` or `GET /api/parsed_mails`. Returns `null` when the mail does not belong to the address of the JWT.",
         "parameters": [
           {
             "name": "mail_id",
@@ -5139,7 +5143,7 @@
         "tags": [
           "Mailbox · Mails"
         ],
-        "summary": "List mails, parsed by the server",
+        "summary": "Read the inbox of the address (parsed, newest first)",
         "security": [
           {
             "AddressJwt": []
@@ -5178,6 +5182,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "description": "The address comes from the address JWT, so no address or mail id is needed. `GET /api/parsed_mails?limit=20&offset=0` returns the newest mails first, already parsed (sender, subject, text, html, attachments); `limit=1` gives the latest mail. Each item has an `id`: pass it to `GET /api/parsed_mail/{mail_id}` to read that mail again. For another address, authorize with its own JWT (see `POST /api/address_login` or `GET /user_api/bind_address_jwt/{address_id}`).",
         "parameters": [
           {
             "name": "limit",
@@ -5244,6 +5249,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "description": "`mail_id` is the `id` of an item of `GET /api/parsed_mails`: list the inbox first. Returns `null` when the mail does not belong to the address of the JWT.",
         "parameters": [
           {
             "name": "mail_id",
@@ -7238,6 +7244,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "description": "Use this JWT as `AddressJwt` in the Mailbox tab, then `GET /api/parsed_mails` reads the inbox of that address, parsed.",
         "parameters": [
           {
             "name": "address_id",
@@ -7364,7 +7371,7 @@
         "tags": [
           "User · Mails"
         ],
-        "summary": "Mails of all bound addresses",
+        "summary": "Mails of all bound addresses (raw MIME)",
         "security": [
           {
             "UserToken": []
@@ -7403,6 +7410,7 @@
             "$ref": "#/components/responses/Forbidden"
           }
         },
+        "description": "Add `?address=name@example.com` for the inbox of one bound address. Mails are raw MIME (`raw`); for parsed mails, get the address JWT with `GET /user_api/bind_address_jwt/{address_id}` and call `GET /api/parsed_mails` in the Mailbox tab.",
         "parameters": [
           {
             "name": "limit",
@@ -7431,7 +7439,7 @@
             "name": "address",
             "in": "query",
             "required": false,
-            "description": "Only mails of this address.",
+            "description": "Only mails of this address, e.g. name@example.com.",
             "schema": {
               "type": "string"
             }

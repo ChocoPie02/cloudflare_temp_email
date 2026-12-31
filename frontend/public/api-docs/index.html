@@ -53,20 +53,28 @@
           intro: 'Routes of one address (mailbox).\n\n'
             + '**Authorize → `AddressJwt`** with the address JWT, sent as `Authorization: Bearer <jwt>`. '
             + 'You get it from `POST /api/new_address`, `POST /api/address_login` or `GET /user_api/bind_address_jwt/{address_id}`.\n\n'
-            + '`UserAccessToken` is optional: it applies the send and address limits of your user role.',
+            + '`UserAccessToken` is optional: it applies the send and address limits of your user role.\n\n'
+            + '**Read an inbox:** authorize with the JWT of that address, then call `GET /api/parsed_mails?limit=20&offset=0`. '
+            + 'It returns the newest mails first, parsed (sender, subject, text, html, attachments), with no mail id needed; '
+            + '`limit=1` is the latest mail. The `id` of an item is the `mail_id` of `GET /api/parsed_mail/{mail_id}`. '
+            + 'Each address has its own JWT: for another address, authorize again with its JWT.',
         },
         {
           id: 'user', label: 'User API', prefixes: ['/user_api/'],
           intro: 'Routes of a user account.\n\n'
             + '**Authorize → `UserToken`** with the JWT from `POST /user_api/login`, sent as `x-user-token`. '
             + '`POST /user_api/bind_address` also needs `AddressJwt` of the address to bind.\n\n'
-            + '`UserAccessToken` (the `access_token` of `GET /user_api/settings`) is optional and applies the limits of your role.',
+            + '`UserAccessToken` (the `access_token` of `GET /user_api/settings`) is optional and applies the limits of your role.\n\n'
+            + '**Read the inbox of a bound address:** `GET /user_api/mails?address=name@example.com` (raw MIME). '
+            + 'For parsed mails, get its JWT with `GET /user_api/bind_address_jwt/{address_id}` (ids from `GET /user_api/bind_address`) '
+            + 'and use `GET /api/parsed_mails` in the Mailbox tab.',
         },
         {
           id: 'admin', label: 'Admin API', prefixes: ['/admin/'], admin: true,
           intro: 'Admin routes.\n\n'
             + '**Authorize → `AdminAuth`** with the admin password (one of `ADMIN_PASSWORDS`), sent as `x-admin-auth`, '
-            + 'or **`UserAccessToken`** when your user role is `ADMIN_USER_ROLE`.',
+            + 'or **`UserAccessToken`** when your user role is `ADMIN_USER_ROLE`.\n\n'
+            + '**Read the inbox of any address:** `GET /admin/mails?address=name@example.com&limit=20&offset=0` (raw MIME, newest first).',
         },
         {
           id: 'public', label: 'Public API', prefixes: ['/open_api/'], admin: true,

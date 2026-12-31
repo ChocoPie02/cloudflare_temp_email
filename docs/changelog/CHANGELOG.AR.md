@@ -19,6 +19,7 @@
 
 ### الميزات
 
+- docs: |API| يشرح Swagger UI ودليل واجهة المسؤول كيفية قراءة صندوق الوارد دون معرّف الرسالة، باستخدام JWT العنوان أو رمز المستخدم أو كلمة مرور المسؤول.
 - feat: |API| لا تعرض Swagger UI مسارات التسجيل (`/user_api/verify_code` و`/user_api/register`) إلا للمسؤولين.
 - feat: |API| أصبح لصفحة Swagger UI على `/api-docs/` تبويب لكل واجهة (Mailbox وUser وAdmin وPublic)، يعرض فقط بيانات الاعتماد التي تقرؤها مساراته ويملؤها من جلسة الموقع؛ ولا يظهر تبويبا Admin وPublic إلا للمسؤولين. ويغطي مستند OpenAPI الآن كل مسارات صندوق البريد والمستخدم والمسارات العامة. ويحتوي مركز المستخدم على رابط **توثيق API**.
 - feat: |Actions| يمكن لـ `Deploy Frontend` نشر الواجهة إلى Worker أصول ثابتة موجود عبر الـ secret الجديد `FRONTEND_WORKER_NAME` بدلًا من Cloudflare Pages.

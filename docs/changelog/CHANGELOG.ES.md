@@ -19,6 +19,7 @@
 
 ### Novedades
 
+- docs: |API| Swagger UI y la guía de la API de administración explican cómo leer un buzón sin id de correo, con JWT de dirección, token de usuario o contraseña de administrador.
 - feat: |API| Swagger UI solo muestra las rutas de registro (`/user_api/verify_code`, `/user_api/register`) a administradores.
 - feat: |API| Swagger UI en `/api-docs/` tiene una pestaña por API (Mailbox, User, Admin, Public), cada una solo con las credenciales que leen sus rutas, rellenadas con la sesión del sitio; las pestañas Admin y Public solo se muestran a administradores. El documento OpenAPI cubre ahora todas las rutas de buzón, usuario y públicas. El centro de usuario enlaza a ella en **Documentación de la API**.
 - feat: |Actions| `Deploy Frontend` puede desplegar el frontend en un Worker de recursos estáticos existente con el nuevo secret `FRONTEND_WORKER_NAME`, en lugar de Cloudflare Pages.

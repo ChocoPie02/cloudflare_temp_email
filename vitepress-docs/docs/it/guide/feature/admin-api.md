@@ -20,6 +20,18 @@ Apri `https://<tuo-frontend>/api-docs/` (oppure **Console di amministrazione →
 
 La pagina ha una scheda per API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) e **Public API** (`/open_api/*`). La finestra **Authorize** di ogni scheda elenca solo le credenziali lette dalle sue route, e le compila dalla tua sessione sul sito (indirizzo corrente, accesso utente, password admin), quindi **Try it out** funziona subito. Le schede Admin e Public compaiono solo se hai effettuato l’accesso come admin (password admin o un utente con ruolo `ADMIN_USER_ROLE`). Sono solo nascoste nella pagina: il documento OpenAPI resta pubblico. Anche le route di registrazione (`/user_api/verify_code`, `/user_api/register`) sono elencate solo per gli admin.
 
+## Leggere una casella
+
+Non serve mai conoscere prima un id di mail. Scegli la chiamata in base alla tua credenziale:
+
+| Credenziale | Chiamata | Risultato |
+| --- | --- | --- |
+| JWT dell’indirizzo (Mailbox) | `GET /api/parsed_mails?limit=20&offset=0` | la casella di quell’indirizzo, analizzata, dalla più recente; `limit=1` è l’ultima mail |
+| token utente | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | la casella di un indirizzo collegato (MIME grezzo). Per mail analizzate, ottieni il suo JWT con `GET /user_api/bind_address_jwt/{address_id}` e usa la prima riga |
+| password admin | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | la casella di qualsiasi indirizzo (MIME grezzo) |
+
+L’`id` di ogni elemento è il `mail_id` di `GET /api/parsed_mail/{mail_id}`.
+
 ## Scaricare il documento OpenAPI
 
 Il documento è pubblico e non richiede credenziali. Importalo in Postman, Insomnia o in un generatore di client. Una copia è in `docs/openapi/openapi.json` (rigenerala con `node scripts/gen-openapi.mjs` in `worker/`).

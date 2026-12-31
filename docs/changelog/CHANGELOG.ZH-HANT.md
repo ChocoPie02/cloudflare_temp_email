@@ -19,6 +19,7 @@
 
 ### 新功能
 
+- docs: |API| Swagger UI 與 Admin API 指南說明了如何在不知道郵件 id 的情況下讀取收件匣（地址 JWT、使用者權杖、管理員密碼）。
 - feat: |API| Swagger UI 僅對管理員顯示註冊介面（`/user_api/verify_code`、`/user_api/register`）。
 - feat: |API| `/api-docs/` 的 Swagger UI 依 API 分為分頁（Mailbox、User、Admin、Public），每個分頁只列出其介面需要的憑證，並自動填入網站工作階段；Admin 與 Public 分頁僅對管理員顯示。OpenAPI 文件現已涵蓋所有信箱、使用者與公開介面。使用者中心新增 **API 文件** 入口。
 - feat: |Actions| `Deploy Frontend` 支援透過新的 `FRONTEND_WORKER_NAME` secret 將前端部署到現有的靜態資源 Worker，而非 Cloudflare Pages。

@@ -20,6 +20,18 @@ Open `https://<your-frontend>/api-docs/` (or **Admin console → System → API 
 
 The page has one tab per API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) and **Public API** (`/open_api/*`). The **Authorize** dialog of each tab only lists the credentials its routes read, and they are filled in from your session on the site (current address, user login, admin password), so **Try it out** works right away. The Admin and Public tabs are only shown when you are logged in as admin (admin password, or a user whose role is `ADMIN_USER_ROLE`). They are only hidden in the page: the OpenAPI document itself stays public. The sign-up routes (`/user_api/verify_code`, `/user_api/register`) are also only listed for admins.
 
+## Read an inbox
+
+You never need to know a mail id first. Pick the call for the credential you have:
+
+| Credential | Call | Result |
+| --- | --- | --- |
+| the address JWT (Mailbox) | `GET /api/parsed_mails?limit=20&offset=0` | the inbox of that address, parsed, newest first; `limit=1` is the latest mail |
+| user token | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | the inbox of one bound address (raw MIME). For parsed mails, get its JWT with `GET /user_api/bind_address_jwt/{address_id}`, then use the first row |
+| admin password | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | the inbox of any address (raw MIME) |
+
+The `id` of each item is the `mail_id` for `GET /api/parsed_mail/{mail_id}`.
+
 ## Download the OpenAPI document
 
 The document is public and needs no credential. Import it into Postman, Insomnia, or a client generator. A copy is also committed at `docs/openapi/openapi.json` (regenerate with `node scripts/gen-openapi.mjs` in `worker/`).

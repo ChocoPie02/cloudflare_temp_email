@@ -19,6 +19,7 @@
 
 ### Funzionalità
 
+- docs: |API| Swagger UI e la guida dell’API admin spiegano come leggere una casella senza id di mail, con JWT dell’indirizzo, token utente o password admin.
 - feat: |API| Swagger UI elenca le route di registrazione (`/user_api/verify_code`, `/user_api/register`) solo agli admin.
 - feat: |API| Swagger UI su `/api-docs/` ha una scheda per API (Mailbox, User, Admin, Public), ognuna solo con le credenziali lette dalle sue route, compilate dalla sessione del sito; le schede Admin e Public sono visibili solo agli admin. Il documento OpenAPI copre ora tutte le route di casella, utente e pubbliche. Il centro utente ha un collegamento in **Documentazione API**.
 - feat: |Actions| `Deploy Frontend` può distribuire il frontend su un Worker di asset statici esistente con il nuovo secret `FRONTEND_WORKER_NAME`, invece di Cloudflare Pages.

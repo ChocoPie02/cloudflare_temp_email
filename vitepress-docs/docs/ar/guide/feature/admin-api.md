@@ -20,6 +20,18 @@
 
 في الصفحة تبويب لكل واجهة: **Mailbox API** (`/api/*`) و**User API** (`/user_api/*`) و**Admin API** (`/admin/*`) و**Public API** (`/open_api/*`). نافذة **Authorize** في كل تبويب تعرض فقط بيانات الاعتماد التي تقرؤها مساراته، وتُملأ تلقائيًا من جلستك على الموقع (العنوان الحالي، تسجيل دخول المستخدم، كلمة مرور المسؤول)، لذا يعمل **Try it out** مباشرة. لا يظهر تبويبا Admin وPublic إلا عند تسجيل الدخول كمسؤول (كلمة مرور المسؤول أو مستخدم دوره `ADMIN_USER_ROLE`). الإخفاء في الصفحة فقط: يبقى مستند OpenAPI نفسه عامًا. ولا تظهر مسارات التسجيل (`/user_api/verify_code` و`/user_api/register`) إلا للمسؤولين أيضًا.
 
+## قراءة صندوق الوارد
+
+لا تحتاج أبدًا إلى معرفة معرّف الرسالة مسبقًا. اختر الطلب حسب بيانات الاعتماد التي لديك:
+
+| بيانات الاعتماد | الطلب | النتيجة |
+| --- | --- | --- |
+| JWT العنوان (Mailbox) | `GET /api/parsed_mails?limit=20&offset=0` | صندوق وارد هذا العنوان، محلَّلًا، الأحدث أولًا؛ `limit=1` هو آخر رسالة |
+| رمز المستخدم | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | صندوق وارد عنوان مرتبط (MIME خام). للرسائل المحلَّلة احصل على JWT الخاص به عبر `GET /user_api/bind_address_jwt/{address_id}` ثم استخدم الصف الأول |
+| كلمة مرور المسؤول | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | صندوق وارد أي عنوان (MIME خام) |
+
+`id` كل عنصر هو `mail_id` لـ `GET /api/parsed_mail/{mail_id}`.
+
 ## تنزيل مستند OpenAPI
 
 المستند عام ولا يحتاج إلى بيانات اعتماد. استورده في Postman أو Insomnia أو مولّد عملاء. توجد نسخة في `docs/openapi/openapi.json` (أعد توليدها بـ `node scripts/gen-openapi.mjs` داخل `worker/`).

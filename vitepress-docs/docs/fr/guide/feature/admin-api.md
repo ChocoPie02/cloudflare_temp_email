@@ -20,6 +20,18 @@ Ouvrez `https://<votre-frontend>/api-docs/` (ou **Console d’administration →
 
 La page a un onglet par API : **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) et **Public API** (`/open_api/*`). La boîte **Authorize** de chaque onglet ne liste que les identifiants lus par ses routes, et ils sont remplis depuis votre session sur le site (adresse actuelle, connexion utilisateur, mot de passe admin), donc **Try it out** fonctionne tout de suite. Les onglets Admin et Public ne s’affichent que si vous êtes connecté en admin (mot de passe admin, ou un utilisateur dont le rôle est `ADMIN_USER_ROLE`). Ils sont seulement masqués dans la page : le document OpenAPI reste public. Les routes d’inscription (`/user_api/verify_code`, `/user_api/register`) ne sont aussi listées que pour les admins.
 
+## Lire une boîte de réception
+
+Vous n’avez jamais besoin de connaître un id de mail à l’avance. Choisissez l’appel selon votre identifiant :
+
+| Identifiant | Appel | Résultat |
+| --- | --- | --- |
+| JWT de l’adresse (Mailbox) | `GET /api/parsed_mails?limit=20&offset=0` | la boîte de cette adresse, analysée, la plus récente d’abord ; `limit=1` donne le dernier mail |
+| jeton utilisateur | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | la boîte d’une adresse liée (MIME brut). Pour des mails analysés, obtenez son JWT avec `GET /user_api/bind_address_jwt/{address_id}` puis utilisez la première ligne |
+| mot de passe admin | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | la boîte de n’importe quelle adresse (MIME brut) |
+
+L’`id` de chaque élément est le `mail_id` de `GET /api/parsed_mail/{mail_id}`.
+
 ## Télécharger le document OpenAPI
 
 Le document est public et ne nécessite aucun identifiant. Importez-le dans Postman, Insomnia ou un générateur de client. Une copie est versionnée dans `docs/openapi/openapi.json` (régénérez-la avec `node scripts/gen-openapi.mjs` dans `worker/`).

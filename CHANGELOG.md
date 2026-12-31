@@ -19,6 +19,7 @@
 
 ### Features
 
+- docs: |API| Swagger UI and the Admin API guide explain how to read an inbox without a mail id, for an address JWT, a user token and the admin password.
 - feat: |API| Swagger UI only lists the sign-up routes (`/user_api/verify_code`, `/user_api/register`) for admins.
 - feat: |API| Swagger UI at `/api-docs/` has one tab per API (Mailbox, User, Admin, Public), each with only the credentials its routes read, filled in from the site session; the Admin and Public tabs are only shown to admins. The OpenAPI document now covers every mailbox, user and public route. The user center links to it under **API docs**.
 - feat: |Actions| `Deploy Frontend` can deploy the frontend to an existing static-assets Worker with the new `FRONTEND_WORKER_NAME` secret, instead of Cloudflare Pages.

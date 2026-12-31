@@ -19,6 +19,7 @@
 
 ### Novos recursos
 
+- docs: |API| O Swagger UI e o guia da API de administração explicam como ler uma caixa de entrada sem id de e-mail, com JWT de endereço, token de usuário ou senha de administrador.
 - feat: |API| O Swagger UI só mostra as rotas de cadastro (`/user_api/verify_code`, `/user_api/register`) para administradores.
 - feat: |API| O Swagger UI em `/api-docs/` tem uma aba por API (Mailbox, User, Admin, Public), cada uma só com as credenciais que suas rotas leem, preenchidas com a sessão do site; as abas Admin e Public só aparecem para administradores. O documento OpenAPI agora cobre todas as rotas de caixa de correio, usuário e públicas. A central do usuário tem um link em **Documentação da API**.
 - feat: |Actions| `Deploy Frontend` pode fazer deploy do frontend em um Worker de assets estáticos existente com o novo secret `FRONTEND_WORKER_NAME`, em vez do Cloudflare Pages.
