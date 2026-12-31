@@ -19,6 +19,8 @@
 
 ### Features
 
+- docs: |API| Swagger UI and the Admin API guide explain how to read an inbox without a mail id, for an address JWT, a user token and the admin password.
+- feat: |API| Swagger UI only lists the sign-up routes (`/user_api/verify_code`, `/user_api/register`) for admins.
 - feat: |API| Swagger UI at `/api-docs/` has one tab per API (Mailbox, User, Admin, Public), each with only the credentials its routes read, filled in from the site session; the Admin and Public tabs are only shown to admins. The OpenAPI document now covers every mailbox, user and public route. The user center links to it under **API docs**.
 - feat: |Actions| `Deploy Frontend` can deploy the frontend to an existing static-assets Worker with the new `FRONTEND_WORKER_NAME` secret, instead of Cloudflare Pages.
 - feat: |Actions| Deploy the Worker and frontend automatically on every push to `main` (pushes that only change docs, tests or Markdown are skipped).
@@ -44,7 +46,7 @@
 ### Bug Fixes
 
 - docs: |API| The OpenAPI document states that login and register routes take the SHA-256 hex of the password, with an example, so API clients stop getting 400 "invalid email or password".
-- fix: |CI| The backend deploy workflow now prints wrangler's error lines when a deploy fails (without the vars), instead of only the exit code.
+- fix: |CI| The backend deploy workflow now prints wrangler's error lines when a deploy fails (without the vars), including the `wrangler.toml` line:column of a config error, instead of only the exit code.
 - fix: |API| The Swagger UI page at `/api-docs/` now uses the frontend's worker URL (`VITE_API_BASE` or runtime `API_BASE`) instead of the frontend domain, so it loads without `?api=` when the frontend and worker are on different domains.
 - fix: |Address| Creating an address while logged in now applies the role address limit; the global limit was used instead.
 - fix: |API| Return HTTP 400 for malformed JSON request bodies.

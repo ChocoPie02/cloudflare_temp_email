@@ -19,6 +19,8 @@
 
 ### 新機能
 
+- docs: |API| Swagger UI と Admin API ガイドに、メール id なしで受信箱を読む方法（アドレス JWT、ユーザートークン、管理者パスワード）を記載しました。
+- feat: |API| Swagger UI は登録用ルート（`/user_api/verify_code`、`/user_api/register`）を管理者にのみ表示します。
 - feat: |API| `/api-docs/` の Swagger UI を API ごとのタブ（Mailbox、User、Admin、Public）に分け、各タブにはそのルートが使う認証情報だけを表示し、サイトのセッションから自動入力します。Admin と Public のタブは管理者にのみ表示されます。OpenAPI ドキュメントはメールボックス・ユーザー・公開ルートをすべて網羅しました。ユーザーセンターに **API ドキュメント** へのリンクを追加しました。
 - feat: |Actions| 新しい `FRONTEND_WORKER_NAME` secret により、`Deploy Frontend` が Cloudflare Pages ではなく既存の静的アセット Worker にフロントエンドをデプロイできるようになりました。
 - feat: |Actions| `main` へのプッシュごとに Worker とフロントエンドを自動デプロイします（ドキュメント・テスト・Markdown だけの変更は対象外）。
@@ -44,7 +46,7 @@
 ### バグ修正
 
 - docs: |API| OpenAPI ドキュメントに、ログインと登録のルートはパスワードの SHA-256 16 進値を受け取ることを例付きで明記し、API クライアントが 400「メールまたはパスワードが無効」になるのを防ぎます。
-- fix: |CI| バックエンドのデプロイが失敗したとき、終了コードだけでなく wrangler のエラー行（変数は含まない）を表示するようにしました。
+- fix: |CI| バックエンドのデプロイが失敗したとき、終了コードだけでなく wrangler のエラー行（変数は含まない）と、設定エラーの `wrangler.toml` 行:列を表示するようにしました。
 - fix: |API| `/api-docs/` の Swagger UI がフロントエンドのドメインではなく、フロントエンドの Worker URL（`VITE_API_BASE` またはランタイムの `API_BASE`）を使うようになり、ドメインが異なっても `?api=` なしで読み込めます。
 - fix: |アドレス| ログイン中のアドレス作成でロールのアドレス数上限が適用されるようになりました（以前は全体の上限が使われていました）。
 - fix: |API| リクエスト本文の JSON 形式が不正な場合に HTTP 400 を返すよう修正。

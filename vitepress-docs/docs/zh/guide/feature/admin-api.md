@@ -18,7 +18,19 @@
 
 打开 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系统 → API 文档**，或 **用户中心 → API 文档**）。页面会从 Worker 加载 `/open_api/openapi.json`。它使用与前端相同的 Worker（`VITE_API_BASE`，或运行时配置中的 `API_BASE`），因此前端与 Worker 不在同一域名时也能直接使用。若要加载其他 Worker，在顶部输入框填写其地址，或打开 `/api-docs/?api=https://<你的 worker>`。
 
-页面按 API 分为多个标签页：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）和 **Public API**（`/open_api/*`）。每个标签页的 **Authorize** 对话框只列出其接口需要的凭证，并会自动填入你在站点上的会话（当前地址、用户登录、管理员密码），因此可以直接使用 **Try it out**。只有以管理员身份登录时（管理员密码，或角色为 `ADMIN_USER_ROLE` 的用户）才会显示 Admin 和 Public 标签页。这只是在页面中隐藏，OpenAPI 文档本身仍然公开。
+页面按 API 分为多个标签页：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）和 **Public API**（`/open_api/*`）。每个标签页的 **Authorize** 对话框只列出其接口需要的凭证，并会自动填入你在站点上的会话（当前地址、用户登录、管理员密码），因此可以直接使用 **Try it out**。只有以管理员身份登录时（管理员密码，或角色为 `ADMIN_USER_ROLE` 的用户）才会显示 Admin 和 Public 标签页。这只是在页面中隐藏，OpenAPI 文档本身仍然公开。注册相关接口（`/user_api/verify_code`、`/user_api/register`）同样只对管理员显示。
+
+## 读取收件箱
+
+无需事先知道邮件 id，按你持有的凭证选择接口：
+
+| 凭证 | 接口 | 结果 |
+| --- | --- | --- |
+| 地址 JWT（Mailbox） | `GET /api/parsed_mails?limit=20&offset=0` | 该地址的收件箱，已解析，最新在前；`limit=1` 即最新一封 |
+| 用户令牌 | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | 某个已绑定地址的收件箱（原始 MIME）。如需解析后的邮件，先用 `GET /user_api/bind_address_jwt/{address_id}` 获取其 JWT，再用第一行的接口 |
+| 管理员密码 | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | 任意地址的收件箱（原始 MIME） |
+
+每条结果的 `id` 即 `GET /api/parsed_mail/{mail_id}` 的 `mail_id`。
 
 ## 下载 OpenAPI 文档
 

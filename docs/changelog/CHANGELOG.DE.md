@@ -19,6 +19,8 @@
 
 ### Neue Funktionen
 
+- docs: |API| Swagger UI und die Admin-API-Anleitung erklären, wie man ein Postfach ohne Mail-ID liest, mit Adress-JWT, Benutzer-Token oder Admin-Passwort.
+- feat: |API| Swagger UI zeigt die Registrierungsrouten (`/user_api/verify_code`, `/user_api/register`) nur Admins.
 - feat: |API| Swagger UI unter `/api-docs/` hat einen Tab pro API (Mailbox, User, Admin, Public) mit nur den Zugangsdaten, die seine Routen lesen, vorausgefüllt aus der Sitzung der Seite; die Tabs Admin und Public sehen nur Admins. Das OpenAPI-Dokument deckt jetzt alle Postfach-, Benutzer- und öffentlichen Routen ab. Das Benutzerzentrum verlinkt sie unter **API-Dokumentation**.
 - feat: |Actions| `Deploy Frontend` kann das Frontend mit dem neuen Secret `FRONTEND_WORKER_NAME` statt auf Cloudflare Pages auf einen bestehenden Static-Assets-Worker deployen.
 - feat: |Actions| Worker und Frontend werden bei jedem Push auf `main` automatisch deployt (Pushes, die nur Doku, Tests oder Markdown ändern, werden übersprungen).
@@ -44,7 +46,7 @@
 ### Fehlerbehebungen
 
 - docs: |API| Das OpenAPI-Dokument nennt mit Beispiel, dass Login- und Registrierungsrouten den SHA-256-Hexwert des Passworts erwarten, damit API-Clients kein 400 „ungültige E-Mail oder Passwort“ mehr bekommen.
-- fix: |CI| Schlägt das Backend-Deployment fehl, zeigt der Workflow jetzt die Fehlerzeilen von wrangler (ohne die Variablen) statt nur den Exit-Code.
+- fix: |CI| Schlägt das Backend-Deployment fehl, zeigt der Workflow jetzt die Fehlerzeilen von wrangler (ohne die Variablen) samt Zeile:Spalte in `wrangler.toml` bei Konfigurationsfehlern statt nur den Exit-Code.
 - fix: |API| Die Swagger-UI-Seite unter `/api-docs/` nutzt jetzt die Worker-URL des Frontends (`VITE_API_BASE` oder Laufzeit-`API_BASE`) statt der Frontend-Domain und lädt auch ohne `?api=`, wenn Frontend und Worker auf verschiedenen Domains liegen.
 - fix: |Adresse| Beim Erstellen einer Adresse als angemeldeter Benutzer gilt jetzt das Adresslimit der Rolle statt des globalen Limits.
 - fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben.

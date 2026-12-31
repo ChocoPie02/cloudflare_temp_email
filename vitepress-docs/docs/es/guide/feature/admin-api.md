@@ -18,7 +18,19 @@ Envía la contraseña de administrador en la cabecera `x-admin-auth` en cada pet
 
 Abre `https://<tu-frontend>/api-docs/` (o **Consola de administración → Sistema → Documentación de la API** o **Centro de usuario → Documentación de la API**). La página carga `/open_api/openapi.json` desde el worker. Usa el mismo worker que el frontend (`VITE_API_BASE` o `API_BASE` en la configuración en tiempo de ejecución), así que también funciona si frontend y worker están en dominios distintos. Para cargar otro worker, escribe su URL arriba o abre `/api-docs/?api=https://<tu-worker>`.
 
-La página tiene una pestaña por API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) y **Public API** (`/open_api/*`). El diálogo **Authorize** de cada pestaña solo muestra las credenciales que leen sus rutas, y se rellenan con tu sesión del sitio (dirección actual, inicio de sesión de usuario, contraseña de administrador), así que **Try it out** funciona al instante. Las pestañas Admin y Public solo aparecen si has iniciado sesión como administrador (contraseña de administrador o un usuario con el rol `ADMIN_USER_ROLE`). Solo se ocultan en la página: el documento OpenAPI sigue siendo público.
+La página tiene una pestaña por API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) y **Public API** (`/open_api/*`). El diálogo **Authorize** de cada pestaña solo muestra las credenciales que leen sus rutas, y se rellenan con tu sesión del sitio (dirección actual, inicio de sesión de usuario, contraseña de administrador), así que **Try it out** funciona al instante. Las pestañas Admin y Public solo aparecen si has iniciado sesión como administrador (contraseña de administrador o un usuario con el rol `ADMIN_USER_ROLE`). Solo se ocultan en la página: el documento OpenAPI sigue siendo público. Las rutas de registro (`/user_api/verify_code`, `/user_api/register`) también solo se muestran a administradores.
+
+## Leer un buzón
+
+Nunca necesitas conocer antes un id de correo. Elige la llamada según tu credencial:
+
+| Credencial | Llamada | Resultado |
+| --- | --- | --- |
+| JWT de la dirección (Mailbox) | `GET /api/parsed_mails?limit=20&offset=0` | el buzón de esa dirección, analizado, más reciente primero; `limit=1` es el último correo |
+| token de usuario | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | el buzón de una dirección vinculada (MIME en bruto). Para correos analizados, obtén su JWT con `GET /user_api/bind_address_jwt/{address_id}` y usa la primera fila |
+| contraseña de administrador | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | el buzón de cualquier dirección (MIME en bruto) |
+
+El `id` de cada elemento es el `mail_id` de `GET /api/parsed_mail/{mail_id}`.
 
 ## Descargar el documento OpenAPI
 

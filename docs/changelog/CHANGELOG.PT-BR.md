@@ -19,6 +19,8 @@
 
 ### Novos recursos
 
+- docs: |API| O Swagger UI e o guia da API de administração explicam como ler uma caixa de entrada sem id de e-mail, com JWT de endereço, token de usuário ou senha de administrador.
+- feat: |API| O Swagger UI só mostra as rotas de cadastro (`/user_api/verify_code`, `/user_api/register`) para administradores.
 - feat: |API| O Swagger UI em `/api-docs/` tem uma aba por API (Mailbox, User, Admin, Public), cada uma só com as credenciais que suas rotas leem, preenchidas com a sessão do site; as abas Admin e Public só aparecem para administradores. O documento OpenAPI agora cobre todas as rotas de caixa de correio, usuário e públicas. A central do usuário tem um link em **Documentação da API**.
 - feat: |Actions| `Deploy Frontend` pode fazer deploy do frontend em um Worker de assets estáticos existente com o novo secret `FRONTEND_WORKER_NAME`, em vez do Cloudflare Pages.
 - feat: |Actions| Faz deploy do Worker e do frontend automaticamente a cada push para `main` (pushes que só alteram documentação, testes ou Markdown são ignorados).
@@ -44,7 +46,7 @@
 ### Correções de erros
 
 - docs: |API| O documento OpenAPI informa, com exemplo, que as rotas de login e cadastro recebem o SHA-256 hex da senha, para que clientes da API não recebam 400 "e-mail ou senha inválidos".
-- fix: |CI| Quando o deploy do backend falha, o workflow agora mostra as linhas de erro do wrangler (sem as variáveis), em vez de só o código de saída.
+- fix: |CI| Quando o deploy do backend falha, o workflow agora mostra as linhas de erro do wrangler (sem as variáveis), com a linha:coluna do `wrangler.toml` de um erro de configuração, em vez de só o código de saída.
 - fix: |API| A página do Swagger UI em `/api-docs/` agora usa a URL do worker do frontend (`VITE_API_BASE` ou `API_BASE` em runtime) em vez do domínio do frontend, e carrega sem `?api=` quando estão em domínios diferentes.
 - fix: |Endereço| Criar um endereço com login agora aplica o limite de endereços da função; antes era usado o limite global.
 - fix: |API| Retornar HTTP 400 quando o corpo da requisição contiver JSON inválido.

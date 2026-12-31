@@ -18,7 +18,19 @@ Sende das Admin-Passwort bei jeder `/admin/*`-Anfrage im Header `x-admin-auth`. 
 
 Öffne `https://<dein-frontend>/api-docs/` (oder **Admin-Konsole → System → API-Dokumentation** oder **Benutzerzentrum → API-Dokumentation**). Die Seite lädt `/open_api/openapi.json` vom Worker. Sie nutzt denselben Worker wie das Frontend (`VITE_API_BASE` oder `API_BASE` in der Laufzeitkonfiguration) und funktioniert daher auch, wenn Frontend und Worker auf verschiedenen Domains liegen. Für einen anderen Worker trage oben dessen URL ein oder öffne `/api-docs/?api=https://<dein-worker>`.
 
-Die Seite hat einen Tab pro API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) und **Public API** (`/open_api/*`). Der **Authorize**-Dialog jedes Tabs zeigt nur die Zugangsdaten, die seine Routen lesen, und füllt sie aus deiner Sitzung auf der Seite aus (aktuelle Adresse, Benutzer-Login, Admin-Passwort), sodass **Try it out** sofort funktioniert. Die Tabs Admin und Public erscheinen nur, wenn du als Admin angemeldet bist (Admin-Passwort oder ein Benutzer mit der Rolle `ADMIN_USER_ROLE`). Sie werden nur auf der Seite ausgeblendet: Das OpenAPI-Dokument selbst bleibt öffentlich.
+Die Seite hat einen Tab pro API: **Mailbox API** (`/api/*`), **User API** (`/user_api/*`), **Admin API** (`/admin/*`) und **Public API** (`/open_api/*`). Der **Authorize**-Dialog jedes Tabs zeigt nur die Zugangsdaten, die seine Routen lesen, und füllt sie aus deiner Sitzung auf der Seite aus (aktuelle Adresse, Benutzer-Login, Admin-Passwort), sodass **Try it out** sofort funktioniert. Die Tabs Admin und Public erscheinen nur, wenn du als Admin angemeldet bist (Admin-Passwort oder ein Benutzer mit der Rolle `ADMIN_USER_ROLE`). Sie werden nur auf der Seite ausgeblendet: Das OpenAPI-Dokument selbst bleibt öffentlich. Die Registrierungsrouten (`/user_api/verify_code`, `/user_api/register`) sehen ebenfalls nur Admins.
+
+## Ein Postfach lesen
+
+Eine Mail-ID musst du vorher nie kennen. Wähle den Aufruf passend zu deinem Zugang:
+
+| Zugang | Aufruf | Ergebnis |
+| --- | --- | --- |
+| Adress-JWT (Mailbox) | `GET /api/parsed_mails?limit=20&offset=0` | das Postfach dieser Adresse, geparst, neueste zuerst; `limit=1` ist die neueste Mail |
+| Benutzer-Token | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | das Postfach einer verknüpften Adresse (rohes MIME). Für geparste Mails hol dir ihr JWT mit `GET /user_api/bind_address_jwt/{address_id}` und nutze die erste Zeile |
+| Admin-Passwort | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | das Postfach jeder Adresse (rohes MIME) |
+
+Die `id` jedes Eintrags ist die `mail_id` für `GET /api/parsed_mail/{mail_id}`.
 
 ## OpenAPI-Dokument herunterladen
 

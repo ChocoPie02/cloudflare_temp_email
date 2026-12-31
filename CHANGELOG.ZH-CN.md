@@ -19,6 +19,8 @@
 
 ### 新功能
 
+- docs: |API| Swagger UI 与 Admin API 指南说明了如何在不知道邮件 id 的情况下读取收件箱（地址 JWT、用户令牌、管理员密码）。
+- feat: |API| Swagger UI 仅对管理员显示注册接口（`/user_api/verify_code`、`/user_api/register`）。
 - feat: |API| `/api-docs/` 的 Swagger UI 按 API 分为标签页（Mailbox、User、Admin、Public），每个标签页只列出其接口需要的凭证，并自动填入站点会话；Admin 和 Public 标签页仅对管理员显示。OpenAPI 文档现已覆盖所有邮箱、用户和公开接口。用户中心新增 **API 文档** 入口。
 - feat: |Actions| `Deploy Frontend` 支持通过新的 `FRONTEND_WORKER_NAME` secret 将前端部署到现有的静态资源 Worker，而不是 Cloudflare Pages。
 - feat: |Actions| 每次推送到 `main` 时自动部署 Worker 和前端（只修改文档、测试或 Markdown 的推送不触发）。
@@ -44,7 +46,7 @@
 ### 问题修复
 
 - docs: |API| OpenAPI 文档明确说明登录与注册接口需要密码的 SHA-256 十六进制值，并附示例，避免 API 调用返回 400“邮箱或密码错误”。
-- fix: |CI| 后端部署失败时，工作流现在会输出 wrangler 的错误行（不含变量），而不再只显示退出码。
+- fix: |CI| 后端部署失败时，工作流现在会输出 wrangler 的错误行（不含变量），包括配置错误所在的 `wrangler.toml` 行:列，而不再只显示退出码。
 - fix: |API| `/api-docs/` 的 Swagger UI 页面现在使用前端配置的 Worker 地址（`VITE_API_BASE` 或运行时 `API_BASE`），而不是前端域名；前端与 Worker 不在同一域名时无需 `?api=` 也能加载。
 - fix: |地址| 登录用户创建地址时现在会使用角色的地址数量限制，之前错误地使用了全局限制。
 - fix: |API| 请求体 JSON 格式错误时返回 HTTP 400。

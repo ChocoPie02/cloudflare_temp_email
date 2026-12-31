@@ -18,7 +18,19 @@
 
 開啟 `https://<你的前端>/api-docs/`（或 **管理控制台 → 系統 → API 文件**，或 **使用者中心 → API 文件**）。頁面會從 Worker 載入 `/open_api/openapi.json`。它使用與前端相同的 Worker（`VITE_API_BASE`，或執行時設定中的 `API_BASE`），因此前端與 Worker 不在同一網域時也能直接使用。若要載入其他 Worker，請在上方輸入框填入其位址，或開啟 `/api-docs/?api=https://<你的 worker>`。
 
-頁面依 API 分為多個分頁：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）與 **Public API**（`/open_api/*`）。每個分頁的 **Authorize** 對話框只列出其介面需要的憑證，並會自動填入你在網站上的工作階段（目前地址、使用者登入、管理員密碼），因此可以直接使用 **Try it out**。只有以管理員身分登入時（管理員密碼，或角色為 `ADMIN_USER_ROLE` 的使用者）才會顯示 Admin 與 Public 分頁。這只是在頁面中隱藏，OpenAPI 文件本身仍然公開。
+頁面依 API 分為多個分頁：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）與 **Public API**（`/open_api/*`）。每個分頁的 **Authorize** 對話框只列出其介面需要的憑證，並會自動填入你在網站上的工作階段（目前地址、使用者登入、管理員密碼），因此可以直接使用 **Try it out**。只有以管理員身分登入時（管理員密碼，或角色為 `ADMIN_USER_ROLE` 的使用者）才會顯示 Admin 與 Public 分頁。這只是在頁面中隱藏，OpenAPI 文件本身仍然公開。註冊相關介面（`/user_api/verify_code`、`/user_api/register`）同樣只對管理員顯示。
+
+## 讀取收件匣
+
+不需要事先知道郵件 id，依你持有的憑證選擇介面：
+
+| 憑證 | 介面 | 結果 |
+| --- | --- | --- |
+| 地址 JWT（Mailbox） | `GET /api/parsed_mails?limit=20&offset=0` | 該地址的收件匣，已解析，最新在前；`limit=1` 即最新一封 |
+| 使用者權杖 | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | 某個已綁定地址的收件匣（原始 MIME）。如需解析後的郵件，先用 `GET /user_api/bind_address_jwt/{address_id}` 取得其 JWT，再用第一列的介面 |
+| 管理員密碼 | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | 任意地址的收件匣（原始 MIME） |
+
+每筆結果的 `id` 即 `GET /api/parsed_mail/{mail_id}` 的 `mail_id`。
 
 ## 下載 OpenAPI 文件
 

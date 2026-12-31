@@ -19,6 +19,8 @@
 
 ### Novedades
 
+- docs: |API| Swagger UI y la guía de la API de administración explican cómo leer un buzón sin id de correo, con JWT de dirección, token de usuario o contraseña de administrador.
+- feat: |API| Swagger UI solo muestra las rutas de registro (`/user_api/verify_code`, `/user_api/register`) a administradores.
 - feat: |API| Swagger UI en `/api-docs/` tiene una pestaña por API (Mailbox, User, Admin, Public), cada una solo con las credenciales que leen sus rutas, rellenadas con la sesión del sitio; las pestañas Admin y Public solo se muestran a administradores. El documento OpenAPI cubre ahora todas las rutas de buzón, usuario y públicas. El centro de usuario enlaza a ella en **Documentación de la API**.
 - feat: |Actions| `Deploy Frontend` puede desplegar el frontend en un Worker de recursos estáticos existente con el nuevo secret `FRONTEND_WORKER_NAME`, en lugar de Cloudflare Pages.
 - feat: |Actions| Despliega el Worker y el frontend automáticamente con cada push a `main` (se omiten los pushes que solo cambian documentación, tests o Markdown).
@@ -44,7 +46,7 @@
 ### Correcciones de errores
 
 - docs: |API| El documento OpenAPI indica, con un ejemplo, que las rutas de inicio de sesión y registro reciben el SHA-256 hex de la contraseña, para que los clientes de la API no reciban 400 "correo o contraseña no válidos".
-- fix: |CI| Si falla el despliegue del backend, el workflow muestra ahora las líneas de error de wrangler (sin las variables) en lugar de solo el código de salida.
+- fix: |CI| Si falla el despliegue del backend, el workflow muestra ahora las líneas de error de wrangler (sin las variables), con la línea:columna de `wrangler.toml` de un error de configuración, en lugar de solo el código de salida.
 - fix: |API| La página de Swagger UI en `/api-docs/` usa ahora la URL del worker del frontend (`VITE_API_BASE` o `API_BASE` en tiempo de ejecución) en lugar del dominio del frontend, y carga sin `?api=` cuando están en dominios distintos.
 - fix: |Dirección| Al crear una dirección con sesión iniciada ahora se aplica el límite de direcciones del rol; antes se usaba el límite global.
 - fix: |API| Devolver HTTP 400 si el cuerpo de la solicitud contiene JSON no válido.

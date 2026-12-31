@@ -19,6 +19,8 @@
 
 ### Fonctionnalités
 
+- docs: |API| Swagger UI et le guide de l’API admin expliquent comment lire une boîte sans id de mail, avec un JWT d’adresse, un jeton utilisateur ou le mot de passe admin.
+- feat: |API| Swagger UI ne liste les routes d’inscription (`/user_api/verify_code`, `/user_api/register`) que pour les admins.
 - feat: |API| Swagger UI sur `/api-docs/` a un onglet par API (Mailbox, User, Admin, Public), chacun avec seulement les identifiants lus par ses routes, remplis depuis la session du site ; les onglets Admin et Public ne sont visibles que par les admins. Le document OpenAPI couvre désormais toutes les routes boîte mail, utilisateur et publiques. L’espace utilisateur y renvoie via **Documentation API**.
 - feat: |Actions| `Deploy Frontend` peut déployer le frontend sur un Worker d’assets statiques existant avec le nouveau secret `FRONTEND_WORKER_NAME`, au lieu de Cloudflare Pages.
 - feat: |Actions| Déploiement automatique du Worker et du frontend à chaque push sur `main` (les pushes ne touchant que la doc, les tests ou du Markdown sont ignorés).
@@ -44,7 +46,7 @@
 ### Corrections des bugs
 
 - docs: |API| Le document OpenAPI indique, avec un exemple, que les routes de connexion et d’inscription attendent le SHA-256 hex du mot de passe, pour éviter aux clients de l’API un 400 « e-mail ou mot de passe invalide ».
-- fix: |CI| Quand le déploiement du backend échoue, le workflow affiche désormais les lignes d’erreur de wrangler (sans les variables) au lieu du seul code de sortie.
+- fix: |CI| Quand le déploiement du backend échoue, le workflow affiche désormais les lignes d’erreur de wrangler (sans les variables), avec la ligne:colonne de `wrangler.toml` d’une erreur de configuration, au lieu du seul code de sortie.
 - fix: |API| La page Swagger UI `/api-docs/` utilise désormais l’URL du worker du frontend (`VITE_API_BASE` ou `API_BASE` à l’exécution) au lieu du domaine du frontend, et se charge sans `?api=` quand ils sont sur des domaines différents.
 - fix: |Adresse| La création d’une adresse en étant connecté applique désormais la limite d’adresses du rôle au lieu de la limite globale.
 - fix: |API| Renvoyer HTTP 400 si le corps de la requête contient du JSON mal formé.

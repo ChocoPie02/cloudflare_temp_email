@@ -18,7 +18,19 @@
 
 `https://<フロントエンド>/api-docs/`（または **管理コンソール → システム → API ドキュメント**、または **ユーザーセンター → API ドキュメント**）を開きます。ページは Worker から `/open_api/openapi.json` を読み込みます。フロントエンドと同じ Worker（`VITE_API_BASE`、またはランタイム設定の `API_BASE`）を使うため、ドメインが異なっていてもそのまま動作します。別の Worker を読み込むには、上部の入力欄に URL を入れるか、`/api-docs/?api=https://<worker>` を開いてください。
 
-ページは API ごとのタブに分かれています：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）、**Public API**（`/open_api/*`）。各タブの **Authorize** ダイアログにはそのルートが使う認証情報だけが表示され、サイトのセッション（現在のアドレス、ユーザーログイン、管理者パスワード）から自動入力されるので、すぐに **Try it out** を使えます。Admin と Public のタブは管理者としてログインしているとき（管理者パスワード、またはロールが `ADMIN_USER_ROLE` のユーザー）だけ表示されます。ページ上で隠すだけで、OpenAPI ドキュメント自体は公開のままです。
+ページは API ごとのタブに分かれています：**Mailbox API**（`/api/*`）、**User API**（`/user_api/*`）、**Admin API**（`/admin/*`）、**Public API**（`/open_api/*`）。各タブの **Authorize** ダイアログにはそのルートが使う認証情報だけが表示され、サイトのセッション（現在のアドレス、ユーザーログイン、管理者パスワード）から自動入力されるので、すぐに **Try it out** を使えます。Admin と Public のタブは管理者としてログインしているとき（管理者パスワード、またはロールが `ADMIN_USER_ROLE` のユーザー）だけ表示されます。ページ上で隠すだけで、OpenAPI ドキュメント自体は公開のままです。登録用のルート（`/user_api/verify_code`、`/user_api/register`）も管理者にのみ表示されます。
+
+## 受信箱を読む
+
+メール id を先に知る必要はありません。持っている認証情報に合わせて選びます：
+
+| 認証情報 | 呼び出し | 結果 |
+| --- | --- | --- |
+| アドレス JWT（Mailbox） | `GET /api/parsed_mails?limit=20&offset=0` | そのアドレスの受信箱（解析済み、新しい順）。`limit=1` で最新の 1 通 |
+| ユーザートークン | `GET /user_api/mails?address=name@example.com&limit=20&offset=0` | 紐付けたアドレス 1 つの受信箱（生の MIME）。解析済みが必要なら `GET /user_api/bind_address_jwt/{address_id}` で JWT を取得し、1 行目を使います |
+| 管理者パスワード | `GET /admin/mails?address=name@example.com&limit=20&offset=0` | 任意のアドレスの受信箱（生の MIME） |
+
+各項目の `id` が `GET /api/parsed_mail/{mail_id}` の `mail_id` です。
 
 ## OpenAPI ドキュメントのダウンロード
 

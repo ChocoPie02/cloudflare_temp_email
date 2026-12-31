@@ -23,11 +23,20 @@ const turnstile = { cf_token: { type: 'string', description: 'Turnstile token, w
 const HASHED = 'Send the SHA-256 hex digest of the password, not the password itself '
     + '(the web app hashes it before sending). Shell: `printf %s \'my password\' | sha256sum`.';
 const hashedPassword = { type: 'string', description: 'SHA-256 hex of the password.', example: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8' };
+// account sign-up routes: the Swagger UI page only lists them for admins
+const ADMIN_DOCS_ONLY = { 'x-docs-admin-only': true };
+// how to read the inbox of an address without knowing a mail id
+const READ_INBOX = 'The address comes from the address JWT, so no address or mail id is needed. '
+    + '`GET /api/parsed_mails?limit=20&offset=0` returns the newest mails first, already parsed '
+    + '(sender, subject, text, html, attachments); `limit=1` gives the latest mail. '
+    + 'Each item has an `id`: pass it to `GET /api/parsed_mail/{mail_id}` to read that mail again. '
+    + 'For another address, authorize with its own JWT (see `POST /api/address_login` or '
+    + '`GET /user_api/bind_address_jwt/{address_id}`).';
 const status = ok({ type: 'object', properties: { status: { type: 'string', example: 'ok' } } });
 
 export const clientTags = [
     { name: 'Mailbox · Address', description: 'The address behind the `Authorization: Bearer <address JWT>` header.' },
-    { name: 'Mailbox · Mails' },
+    { name: 'Mailbox · Mails', description: 'Read the inbox: start with `GET /api/parsed_mails`, no mail id needed.' },
     { name: 'Mailbox · Send' },
     { name: 'Mailbox · Webhook' },
     { name: 'Mailbox · Auto reply' },
@@ -168,18 +177,28 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
         delete: op('Mailbox · Address', 'Delete the address with its mails', {}, MAILBOX),
     },
     '/api/mails': {
-        get: op('Mailbox · Mails', 'List mails (raw MIME)', { parameters: paging, responses: ok(list('Mail')) }, MAILBOX),
+        get: op('Mailbox · Mails', 'List mails (raw MIME)', {
+            description: 'Same list as `GET /api/parsed_mails`, but each mail is the raw MIME source in `raw`. ' + READ_INBOX,
+            parameters: paging, responses: ok(list('Mail')),
+        }, MAILBOX),
     },
     '/api/mail/{mail_id}': {
         get: op('Mailbox · Mails', 'Get one mail (raw MIME)', {
+            description: '`mail_id` is the `id` of an item of `GET /api/mails` or `GET /api/parsed_mails`. '
+                + 'Returns `null` when the mail does not belong to the address of the JWT.',
             parameters: [mailId], responses: ok({ oneOf: [ref('Mail'), { type: 'null' }] }),
         }, MAILBOX),
     },
     '/api/parsed_mails': {
-        get: op('Mailbox · Mails', 'List mails, parsed by the server', { parameters: paging, responses: ok(list('ParsedMail')) }, MAILBOX),
+        get: op('Mailbox · Mails', 'Read the inbox of the address (parsed, newest first)', {
+            description: READ_INBOX,
+            parameters: paging, responses: ok(list('ParsedMail')),
+        }, MAILBOX),
     },
     '/api/parsed_mail/{mail_id}': {
         get: op('Mailbox · Mails', 'Get one mail, parsed by the server', {
+            description: '`mail_id` is the `id` of an item of `GET /api/parsed_mails`: list the inbox first. '
+                + 'Returns `null` when the mail does not belong to the address of the JWT.',
             parameters: [mailId], responses: ok({ oneOf: [ref('ParsedMail'), { type: 'null' }] }),
         }, MAILBOX),
     },
@@ -351,12 +370,14 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/user_api/verify_code': {
         post: op('User · Account', 'Mail a registration code', {
+            ...ADMIN_DOCS_ONLY,
             requestBody: body({ type: 'object', required: ['email'], properties: { email: { type: 'string' }, ...turnstile } }),
             responses: ok({ type: 'object', properties: { success: { type: 'boolean' }, expirationTtl: { type: 'integer', example: 300 } } }),
         }, PUBLIC),
     },
     '/user_api/register': {
         post: op('User · Account', 'Register a user', {
+            ...ADMIN_DOCS_ONLY,
             description: HASHED,
             requestBody: body({
                 type: 'object', required: ['email', 'password'],
@@ -394,6 +415,7 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
     },
     '/user_api/bind_address_jwt/{address_id}': {
         get: op('User · Addresses', 'Get the address JWT of a bound address', {
+            description: 'Use this JWT as `AddressJwt` in the Mailbox tab, then `GET /api/parsed_mails` reads the inbox of that address, parsed.',
             parameters: [pathParam('address_id', 'Address id (see GET /user_api/bind_address).')],
             responses: ok(ref('Jwt')),
         }, USER),
@@ -409,8 +431,11 @@ export const clientPaths: Record<string, Record<string, Operation>> = {
         }, USER),
     },
     '/user_api/mails': {
-        get: op('User · Mails', 'Mails of all bound addresses', {
-            parameters: [...paging, queryParam('address', 'Only mails of this address.')],
+        get: op('User · Mails', 'Mails of all bound addresses (raw MIME)', {
+            description: 'Add `?address=name@example.com` for the inbox of one bound address. Mails are raw MIME (`raw`); '
+                + 'for parsed mails, get the address JWT with `GET /user_api/bind_address_jwt/{address_id}` '
+                + 'and call `GET /api/parsed_mails` in the Mailbox tab.',
+            parameters: [...paging, queryParam('address', 'Only mails of this address, e.g. name@example.com.')],
             responses: ok(list('Mail')),
         }, USER),
     },
