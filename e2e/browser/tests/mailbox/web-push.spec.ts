@@ -5,9 +5,19 @@ import { telegramInitData } from '../../../telegram/fixtures/init-data';
 
 const revokeWarning = 'Notifications may still arrive on this device. Sign back in to turn them off.';
 
-async function enablePush(toggle: Locator) {
+// The prompt scales in from the toggle. A button pressed while it still moves can be released over the
+// dialog body, so the click never reaches the button and the prompt stays open with nothing done. Wait for
+// the dialog to drop its *-enter-* transition classes first.
+async function openPushPrompt(toggle: Locator) {
   await toggle.click();
-  await toggle.page().getByRole('dialog').getByRole('button', { name: 'Enable', exact: true }).click();
+  const prompt = toggle.page().getByRole('dialog');
+  await expect(prompt).toBeVisible();
+  await expect(prompt).not.toHaveClass(/-enter-/);
+  return prompt;
+}
+
+async function enablePush(toggle: Locator) {
+  await (await openPushPrompt(toggle)).getByRole('button', { name: 'Enable', exact: true }).click();
 }
 
 async function mockPush(page: Page, jwt: string) {
@@ -155,8 +165,7 @@ test('mail notifications require opt-in and stale devices cannot renew or unbind
     await expect(toggle).toHaveAccessibleName('Enable');
     expect(await page.evaluate(() => localStorage.asked)).toBeUndefined();
     expect(calls).toEqual([]);
-    await toggle.click();
-    const prompt = page.getByRole('dialog');
+    const prompt = await openPushPrompt(toggle);
     await expect(prompt).toContainText(`This device will receive new mail notifications for ${address}.`);
     await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(prompt).toBeHidden();

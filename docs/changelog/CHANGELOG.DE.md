@@ -45,6 +45,7 @@
 
 - docs: |API| Das OpenAPI-Dokument nennt mit Beispiel, dass Login- und Registrierungsrouten den SHA-256-Hexwert des Passworts erwarten, damit API-Clients kein 400 „ungültige E-Mail oder Passwort“ mehr bekommen.
 - fix: |CI| Schlägt das Backend-Deployment fehl, zeigt der Workflow jetzt die Fehlerzeilen von wrangler (ohne die Variablen) statt nur den Exit-Code.
+- fix: |CI| Die Web-Push-Browsertests warten, bis der Dialog für Benachrichtigungen über neue Mails vollständig geöffnet ist, bevor sie seine Schaltflächen anklicken, damit der Klick während der Animation nicht mehr gelegentlich verloren geht.
 - fix: |API| Die Swagger-UI-Seite unter `/api-docs/` nutzt jetzt die Worker-URL des Frontends (`VITE_API_BASE` oder Laufzeit-`API_BASE`) statt der Frontend-Domain und lädt auch ohne `?api=`, wenn Frontend und Worker auf verschiedenen Domains liegen.
 - fix: |Adresse| Beim Erstellen einer Adresse als angemeldeter Benutzer gilt jetzt das Adresslimit der Rolle statt des globalen Limits.
 - fix: |API| Bei fehlerhaftem JSON im Anfragekörper wird HTTP 400 zurückgegeben.

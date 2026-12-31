@@ -45,6 +45,7 @@
 
 - docs: |API| O documento OpenAPI informa, com exemplo, que as rotas de login e cadastro recebem o SHA-256 hex da senha, para que clientes da API não recebam 400 "e-mail ou senha inválidos".
 - fix: |CI| Quando o deploy do backend falha, o workflow agora mostra as linhas de erro do wrangler (sem as variáveis), em vez de só o código de saída.
+- fix: |CI| Os testes de navegador de Web Push esperam o diálogo de notificações de novos e-mails terminar de abrir antes de clicar nos botões, para que o clique não se perca de forma intermitente enquanto o diálogo ainda está animando.
 - fix: |API| A página do Swagger UI em `/api-docs/` agora usa a URL do worker do frontend (`VITE_API_BASE` ou `API_BASE` em runtime) em vez do domínio do frontend, e carrega sem `?api=` quando estão em domínios diferentes.
 - fix: |Endereço| Criar um endereço com login agora aplica o limite de endereços da função; antes era usado o limite global.
 - fix: |API| Retornar HTTP 400 quando o corpo da requisição contiver JSON inválido.
